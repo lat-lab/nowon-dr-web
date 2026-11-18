@@ -1,0 +1,43 @@
+// 카카오 가입 (동·호수 추가 입력)
+.kakao_signup_container {
+  .signup_wrap {
+    padding: 18px 22px 28px;
+
+    .signup_title {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .signup_desc {
+      margin-top: 6px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--sub);
+    }
+
+    .profile_card {
+      padding: 8px 16px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+
+      .profile_title {
+        padding: 6px 0 2px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--sub);
+      }
+      .profile_row {
+        padding: 9px 0;
+        font-size: 14px;
+        span {
+          color: var(--sub);
+        }
+        b {
+          font-weight: 700;
+          color: var(--ink);
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+// 참여자 웹앱 화면 머리줄
+.page_head {
+  position: relative;
+  flex: none;
+  height: 56px;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+
+  .btn_back,
+  .btn_close {
+    position: absolute;
+    top: 16px;
+    height: 24px;
+    cursor: pointer;
+  }
+  .btn_back {
+    left: 16px;
+  }
+  .btn_close {
+    right: 16px;
+  }
+}

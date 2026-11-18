@@ -1,0 +1,73 @@
+// 카카오 정보 수집 동의
+.kakao_consent_container {
+  .consent_wrap {
+    padding: 26px 22px 28px;
+
+    .kakao_circle {
+      width: 86px;
+      height: 86px;
+      margin: 0 auto;
+      border-radius: 43px;
+      background: var(--kakao);
+      // 카카오 말풍선 (라이브러리에 아이콘이 없어 모양만 그린다)
+      .kakao_bubble {
+        position: relative;
+        width: 30px;
+        height: 22px;
+        border-radius: 3px;
+        background: var(--ink);
+        &::after {
+          content: '';
+          position: absolute;
+          left: 2px;
+          bottom: -6px;
+          border-top: 7px solid var(--ink);
+          border-right: 8px solid transparent;
+        }
+      }
+    }
+    .consent_title {
+      margin-top: 16px;
+      font-size: 23px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--ink);
+    }
+    .consent_desc {
+      margin-top: 8px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      text-align: center;
+      color: var(--sub);
+    }
+
+    .checkbox_container {
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .consent_all {
+      padding: 26px 4px 14px;
+      border-bottom: 2px solid var(--ink);
+      font-size: 16px;
+    }
+    .consent_row {
+      padding: 17px 4px;
+      border-bottom: 1px solid #e0e9e3;
+      .required {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--sub);
+      }
+    }
+    .consent_note {
+      margin: 30px 0 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--mint);
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.6;
+      color: var(--primary-button-pressed);
+    }
+  }
+}

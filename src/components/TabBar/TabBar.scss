@@ -1,0 +1,30 @@
+// 참여자 웹앱 아래 탭바
+.tab_bar {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 8px 0 12px;
+  background: var(--white);
+  border-top: 1px solid var(--line);
+
+  .tab_item {
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #7b8a82;
+    cursor: pointer;
+
+    .pill {
+      width: 56px;
+      height: 30px;
+      border-radius: 16px;
+    }
+    &.on {
+      color: var(--primary-100);
+      .pill {
+        background: var(--mint);
+      }
+    }
+  }
+}

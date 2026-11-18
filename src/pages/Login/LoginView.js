@@ -1,7 +1,7 @@
 import React from 'react'
 import {useNavigate} from 'react-router-dom'
 import {Input, Checkbox, Button, Icon} from 'react-xg-ui'
-import {useLogin} from '../../helpers'
+import {useLogin, hasToken} from '../../helpers'
 import {SERVICE_NAME} from '../../const'
 
 import './Login.scss'
@@ -11,15 +11,19 @@ const PRIMARY = '#12895f'
 // 참여자 로그인 (REQ-01-01): ID/PW 로그인, 카카오 간편 로그인, 회원가입 이동
 function LoginView(props) {
   const navigate = useNavigate()
-  // 메인 화면은 5단계에서 연결한다. 그 전까지 '/' 는 로그인으로 돌아온다
   const {values, isError, isKeepLogin, isLoading, setIsKeepLogin, handleOnChange, login} = useLogin({
+    loginType: 'APP',
     redirectPath: '/',
   })
-  const [notice, setNotice] = React.useState(null)
 
-  // 카카오 로그인은 받을 준비만 되어 있다 (앱 키가 들어오면 /auth/kakao 로 연결)
+  // 이미 로그인되어 있으면 홈으로
+  React.useEffect(() => {
+    if (hasToken()) navigate('/', {replace: true})
+  }, [])
+
+  // 카카오 로그인은 정보 수집 동의 화면을 먼저 거친다
   const loginWithKakao = () => {
-    setNotice('카카오 로그인은 준비 중입니다.')
+    navigate('/kakao/consent')
   }
 
   return (
@@ -35,7 +39,6 @@ function LoginView(props) {
         <h1 className="login_title">로그인</h1>
 
         {isError.login && <span className="is_error_alert">{isError.login}</span>}
-        {notice && !isError.login && <span className="is_notice_alert">{notice}</span>}
 
         <form
           className="login_form flex_column gap_14"

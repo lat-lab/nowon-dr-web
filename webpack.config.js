@@ -30,13 +30,14 @@ module.exports = (env, argv) => {
     },
     performance: {hints: false},
     devServer: {
-      port: 8000,
-      open: true,
+      // DEV_PORT, API_PROXY_TARGET, DEV_NO_OPEN 환경변수로 바꿀 수 있다
+      port: Number(process.env.DEV_PORT) || 8000,
+      open: !process.env.DEV_NO_OPEN,
       historyApiFallback: true,
       proxy: {
         // 개발 서버에서는 /api 요청을 로컬 api 서버(8001)로 넘긴다 (운영에서는 nginx가 같은 일을 한다)
         '/api': {
-          target: 'http://localhost:8001',
+          target: process.env.API_PROXY_TARGET || 'http://localhost:8001',
           pathRewrite: {
             '^/api': '',
           },

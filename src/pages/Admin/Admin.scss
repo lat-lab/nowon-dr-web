@@ -1,0 +1,99 @@
+// 운영자 시스템 틀 (ems-web 의 Main 레이아웃을 초록 계열로)
+.admin_frame_container {
+  display: grid;
+  grid-template-rows: 65px 1fr;
+  min-height: 100vh;
+
+  .admin_header {
+    padding: 0 24px;
+    background: var(--white);
+
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      .service {
+        margin-right: 12px;
+        color: var(--primary-100);
+      }
+    }
+    .button_container.user {
+      gap: 8px;
+      svg {
+        margin-left: 8px;
+      }
+    }
+  }
+
+  .admin_wrap {
+    display: grid;
+    grid-template-columns: 168px 1fr;
+    gap: 20px;
+    padding-top: 24px;
+    min-height: 0;
+
+    .admin_menu {
+      gap: 10px;
+      margin-bottom: 24px;
+      padding: 40px 8px 0;
+      background: var(--primary-100);
+      border-radius: 0 24px 24px 0;
+      box-shadow: var(--shadow-01);
+
+      .menu_item {
+        gap: 8px;
+        height: 40px;
+        padding: 0 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        color: var(--white-80);
+        cursor: pointer;
+        &.on {
+          background: rgba(255, 255, 255, 0.14);
+          color: var(--white);
+        }
+      }
+    }
+
+    .admin_main {
+      gap: 16px;
+      min-width: 0;
+      padding: 0 24px 24px 0;
+
+      .path {
+        font-size: 13px;
+        color: var(--grey-50);
+      }
+      .page_title {
+        margin-top: 4px;
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .admin_ready {
+        flex: 1;
+        min-height: 420px;
+        text-align: center;
+        .ready_icon {
+          width: 60px;
+          height: 60px;
+          border-radius: 30px;
+          background: var(--primary-08);
+        }
+        .ready_title {
+          font-size: 18px;
+          font-weight: 700;
+          color: var(--ink);
+        }
+        .ready_desc {
+          font-size: 14px;
+          color: var(--sub);
+        }
+      }
+    }
+  }
+}

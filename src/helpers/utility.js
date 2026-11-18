@@ -89,3 +89,17 @@ export const validationOneValue = (value, type = null, isRequired) => {
     }
   }
 }
+
+// 서버 오류 응답을 화면에서 같은 모양으로 다룰 수 있게 한다
+//  - 서버가 준 응답({status, code, data:{code, ko, en}})이 있으면 그대로
+//  - 서버가 응답하지 않을 때(네트워크 오류 등)는 data 가 null
+export const toRejectValue = (e) =>
+  e.response && e.response.data && typeof e.response.data === 'object'
+    ? e.response.data
+    : {status: 'ERROR', code: e.response ? e.response.status : 0, data: null}
+
+// 서버 오류에서 보여줄 문구와 오류 코드를 꺼낸다
+export const getErrorInfo = (e, defaultMessage = '요청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.') => ({
+  code: (e && e.data && e.data.code) || null,
+  message: (e && e.data && e.data.ko) || defaultMessage,
+})

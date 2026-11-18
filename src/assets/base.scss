@@ -300,6 +300,10 @@ body .xg {
   }
   .select_container {
     width: 100%;
+    // 선택 목록 팝업: 라이브러리는 화면 폭에 맞추므로, PC 브라우저에서도 앱 폭(480px)을 넘지 않게 한다
+    .select_body_container.mobile {
+      max-width: 448px;
+    }
   }
   .select_toggle_button {
     height: 54px;

@@ -1,14 +1,9 @@
 import {createAsyncThunk, createSlice} from '@reduxjs/toolkit'
-import {storage} from '../helpers/storage'
+import {toRejectValue} from '../helpers/utility'
+import {saveToken, clearToken} from '../helpers/token'
 
 // api
 import * as AuthAPI from '../services/auth.service'
-
-// 서버가 응답하지 않을 때(네트워크 오류 등)도 화면에서 같은 모양으로 다룰 수 있게 한다
-const toRejectValue = (e) =>
-  e.response && e.response.data && typeof e.response.data === 'object'
-    ? e.response.data
-    : {status: 'ERROR', code: e.response ? e.response.status : 0, data: null}
 
 export const login = createAsyncThunk('auth/LOGIN', async (param, {rejectWithValue}) => {
   try {
@@ -50,28 +45,20 @@ const auth = createSlice({
   initialState,
   reducers: {
     resetAuthState(state, {payload}) {
-      storage.clear()
-      localStorage.clear()
+      clearToken()
       state.loginUserInfo = null
     },
   },
   extraReducers: (builder) => {
     // 로그인
     builder.addCase(login.fulfilled, (state, {payload}) => {
-      const {accessToken, refreshToken} = payload.data
-      storage.set('accessToken', accessToken)
-      storage.set('refreshToken', refreshToken)
-      // "로그인 유지"를 선택한 경우에만 브라우저를 닫아도 남도록 localStorage 에 저장한다
-      if (payload.isKeepLogin) {
-        localStorage.setItem('accessToken', accessToken)
-        localStorage.setItem('refreshToken', refreshToken)
-      }
+      // "로그인 유지"를 선택한 경우에만 브라우저를 닫아도 남는다
+      saveToken(payload.data, payload.isKeepLogin)
     })
 
     // 로그아웃
     builder.addCase(logout.fulfilled, (state, {payload}) => {
-      storage.clear()
-      localStorage.clear()
+      clearToken()
       state.loginUserInfo = null
     })
 

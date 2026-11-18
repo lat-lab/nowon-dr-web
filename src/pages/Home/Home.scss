@@ -1,0 +1,59 @@
+// 참여자 홈 (자리 화면)
+.home_container {
+  min-height: 100vh;
+
+  .home_wrap {
+    padding: 14px 16px 18px;
+
+    .user_card,
+    .ready_card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    .user_card {
+      padding: 18px;
+      .avatar {
+        flex: none;
+        width: 54px;
+        height: 54px;
+        border-radius: 27px;
+        background: var(--mint);
+        color: var(--primary-100);
+        font-size: 22px;
+        font-weight: 800;
+      }
+      .user_name {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+      .site_name {
+        margin-top: 3px;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--sub);
+      }
+    }
+    .ready_card {
+      padding: 36px 20px;
+      text-align: center;
+      .ready_icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 26px;
+        background: var(--mint);
+      }
+      .ready_title {
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+      .ready_desc {
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--sub);
+      }
+    }
+  }
+}

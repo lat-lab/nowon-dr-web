@@ -9,8 +9,8 @@ const PRIMARY = '#12895f'
 
 // 운영자 로그인 (REQ-11-01): 제공받은 계정으로 ID/PW 로그인
 function AdminLoginView(props) {
-  // 운영자 메인 화면은 6단계에서 연결한다. 그 전까지 /admin 은 운영자 로그인으로 돌아온다
   const {values, isError, isLoading, handleOnChange, login} = useLogin({
+    loginType: 'ADMIN',
     redirectPath: ADMIN_PATH,
   })
 
