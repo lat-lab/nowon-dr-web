@@ -1,0 +1,41 @@
+// 회원가입 (자리 화면)
+.signup_container {
+  .page_head {
+    position: relative;
+    height: 56px;
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    .btn_close {
+      position: absolute;
+      right: 16px;
+      top: 16px;
+      cursor: pointer;
+    }
+  }
+
+  .signup_wrap {
+    padding: 48px 22px 28px;
+    text-align: center;
+
+    .avatar {
+      width: 84px;
+      height: 84px;
+      border-radius: 42px;
+      background: var(--mint);
+    }
+    .title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .desc {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--sub);
+      margin-bottom: 12px;
+    }
+  }
+}

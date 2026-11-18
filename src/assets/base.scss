@@ -1,0 +1,350 @@
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.6/dist/web/variable/pretendardvariable.css');
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+}
+body {
+  background: var(--background);
+  color: var(--ink);
+}
+#root {
+  width: 100%;
+  min-height: 100%;
+  height: 100%;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, system-ui, Roboto,
+    'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic',
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Emoji', sans-serif;
+  font-style: normal;
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--grey-30);
+    border-radius: 4px;
+  }
+}
+
+iframe {
+  outline: none;
+  border: none;
+}
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  user-drag: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+}
+
+// ---------- 화면 틀 ----------
+// 참여자 웹앱: 휴대폰 폭. PC 에서 열면 가운데에 휴대폰 폭으로 보인다
+.app_container {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100%;
+  margin: 0 auto;
+  background: var(--bg);
+  word-break: keep-all;
+}
+// 운영자 시스템: PC 폭 고정 (ems-web 과 같은 최소 폭)
+.admin_container {
+  width: 100%;
+  min-width: 1280px;
+  min-height: 100%;
+  background: var(--admin-background);
+}
+
+// ---------- 공통 유틸 (ems-web base.scss) ----------
+.grid {
+  display: grid;
+}
+.grid_col_3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.hide {
+  display: none;
+}
+.flex {
+  display: flex;
+  display: -webkit-flex;
+}
+.flex_inline {
+  display: inline-flex;
+  display: -webkit-inline-flex;
+}
+.flex_column {
+  display: flex;
+  display: -webkit-flex;
+  flex-direction: column;
+}
+.flex_grow {
+  flex-grow: 1;
+  flex: 1;
+}
+.center {
+  align-items: center;
+  justify-content: center;
+}
+.flex_vertical_center {
+  align-items: center;
+}
+.flex_vertical_end {
+  align-items: flex-end;
+}
+.flex_horizontal_end {
+  justify-content: flex-end;
+}
+.flex_horizontal_center {
+  justify-content: center;
+}
+.flex_space_between {
+  justify-content: space-between;
+}
+// flex grow 에서 elipse 처리하기위해
+.width_0 {
+  width: 0;
+}
+
+.gap_4 {
+  gap: 4px;
+}
+.gap_6 {
+  gap: 6px;
+}
+.gap_8 {
+  gap: 8px;
+}
+.gap_10 {
+  gap: 10px;
+}
+.gap_12 {
+  gap: 12px;
+}
+.gap_14 {
+  gap: 14px;
+}
+.gap_16 {
+  gap: 16px;
+}
+.gap_18 {
+  gap: 18px;
+}
+.gap_20 {
+  gap: 20px;
+}
+.gap_24 {
+  gap: 24px;
+}
+.gap_30 {
+  gap: 30px;
+}
+.gap_32 {
+  gap: 32px;
+}
+.gap_40 {
+  gap: 40px;
+}
+.gap_48 {
+  gap: 48px;
+}
+
+// ---------- 색 ----------
+// ems-web 의 변수 이름을 그대로 쓰고, 주색만 Community DR 초록으로 바꾼다.
+// react-xg-ui 는 .xg 에 자기 기본값(보라)을 정의하므로 body .xg 로 한 번 더 덮어쓴다.
+:root,
+body .xg {
+  // primary color (초록)
+  --primary-100: #12895f;
+  --primary-50: #7cc2a6;
+  --primary-25: #c4e2d6;
+  --primary-16: #d9eee4;
+  --primary-08: #ecf6f1;
+  --primary-06: #f1f8f4;
+  --primary-button-pressed: #0d6d4b;
+
+  // secondary color (호박색: 캠페인 예정·정산 중)
+  --secondary-100: #f5b301;
+  --secondary-20: #fdf0c8;
+  --secondary-15: #fdf0c8;
+  --secondary-button-pressed: #d99e00;
+}
+
+:root {
+  --black: rgba(0, 0, 0, 1);
+  --white: #ffffff;
+  --white-80: rgba(255, 255, 255, 0.8);
+
+  // grey scale
+  --grey-100: rgba(23, 23, 23, 1);
+  --grey-90: rgba(46, 46, 46, 1);
+  --grey-80: rgba(69, 69, 69, 1);
+  --grey-70: rgba(93, 93, 93, 1);
+  --grey-60: rgba(116, 116, 116, 1);
+  --grey-50: rgba(139, 139, 139, 1);
+  --grey-40: rgba(162, 162, 162, 1);
+  --grey-30: rgba(185, 185, 185, 1);
+  --grey-20: rgba(209, 209, 209, 1);
+  --grey-10: rgba(232, 232, 232, 1);
+  --grey-08: rgba(236, 236, 236, 1);
+  --grey-04: rgba(246, 246, 246, 1);
+
+  --shadow-01: 0px 4px 32px rgba(0, 0, 0, 0.1);
+  --shadow-02: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  --shadow-color: 0px 7px 32px rgba(18, 137, 95, 0.1);
+  --shadow-card: 0px 3px 12px rgba(0, 0, 0, 0.08);
+
+  // background-color
+  --background: #dfe6e1; // 참여자 웹앱을 PC 에서 열었을 때 휴대폰 폭 바깥
+  --admin-background: #f6f9f7; // 운영자 화면 바탕
+  --dimm-layer: rgba(0, 0, 0, 0.3);
+
+  // 참여자 웹앱 색 (시안 기준)
+  --ink: #16261e; // 본문 글자
+  --sub: #55695e; // 보조 글자
+  --line: #d5e2d9; // 카드 테두리
+  --bg: #f1f6f2; // 화면 바탕
+  --mint: #e2f2e8; // 옅은 초록 면
+  --amber: #fdf0c8; // 예정·정산 중 면
+  --amber-line: #f5c842;
+  --amber-ink: #7a5200;
+  --kakao: #fee500; // 카카오 버튼
+
+  // sub color
+  --light-grey: rgba(250, 250, 250, 1);
+
+  --red: rgba(241, 74, 114, 1);
+  --pale-red: hsl(0, 100%, 97%);
+
+  --green: rgba(36, 224, 144, 1);
+  --pale-green: rgba(214, 249, 234, 1);
+
+  --yellow: rgba(255, 201, 66, 1);
+  --pale-yellow: rgba(255, 247, 220, 1);
+}
+
+// ---------- 공통 박스 (ems-web) ----------
+.box {
+  background-color: var(--white);
+  border-radius: 16px;
+
+  &.shadow {
+    box-shadow: var(--shadow-color);
+  }
+  .title {
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 24px;
+    color: var(--grey-100);
+  }
+  .sub_text {
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 17px;
+    color: var(--grey-50);
+  }
+}
+
+// ---------- 참여자 웹앱의 입력·버튼 크기 (react-xg-ui 부품을 휴대폰 화면에 맞춘다) ----------
+.mobile_form {
+  .button_container {
+    width: 100%;
+    height: 54px;
+    border-radius: 16px;
+    font-size: 16.5px;
+    font-weight: 700;
+    &.line {
+      border-width: 2px;
+    }
+  }
+  .input_container {
+    width: 100%;
+    .input_label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .input_wrap {
+      height: 54px;
+      border-radius: 14px;
+      background: var(--white);
+      border-color: var(--line);
+      padding: 0 16px;
+    }
+  }
+  .select_container {
+    width: 100%;
+  }
+  .select_toggle_button {
+    height: 54px;
+    border-radius: 14px;
+  }
+  // 카카오 버튼 (라이브러리에 카카오 색 버튼이 없어 색만 덮어쓴다)
+  .btn_kakao.button_container {
+    background: var(--kakao) !important;
+    color: #191600 !important;
+    border: none !important;
+  }
+}
+
+
+// 오류·안내 문구 띠 (로그인 실패, 준비 중 안내 등)
+.is_error_alert,
+.is_notice_alert {
+  width: 100%;
+  padding: 10px 12px;
+  text-align: center;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 18px;
+  border-radius: 10px;
+}
+.is_error_alert {
+  color: var(--red);
+  background: var(--pale-red);
+}
+.is_notice_alert {
+  color: var(--amber-ink);
+  background: var(--amber);
+}
+
+// form 에서 enter 로 제출하기 위한 숨은 submit
+.submit_input {
+  height: 0;
+  width: 0;
+  border: 0;
+  padding: 0;
+  opacity: 0;
+  z-index: -9999;
+  position: absolute;
+}
+
+table {
+  border-collapse: collapse;
+}

@@ -1,0 +1,91 @@
+import cryptojs from 'crypto-js'
+import {join, split, round} from 'lodash-es'
+
+// 천 단위 구분 기호 (예: 14300 -> 14,300)
+export const convertThousandSeparator = (number, unit = false, roundPosition = 2) => {
+  if (!number && number !== 0) return number
+  const convertNumber = unit ? number / unit : number
+  const str = split(round(convertNumber, roundPosition), '.')
+  str[0] = str[0]
+    .toString()
+    .replace(/[^0-9]/g, '')
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+
+  if (String(convertNumber).indexOf('.') > -1) {
+    return convertNumber < 0 ? '-' + join(str, '.') : join(str, '.')
+  } else {
+    return convertNumber < 0 ? '-' + str[0] : str[0]
+  }
+}
+
+// 전화번호 하이픈 표기 (예: 01012345678 -> 010-1234-5678)
+export const makePhoneNumber = (value) => {
+  if (!value) return value
+  const currentValue = value.replace(/[^\d]/g, '')
+  const cvLength = currentValue.length
+
+  if (cvLength < 4) return currentValue
+  if (cvLength < 7) return `${currentValue.slice(0, 3)}-${currentValue.slice(3)}`
+  if (cvLength < 10)
+    return `${currentValue.slice(0, 2)}-${currentValue.slice(2, 5)}-${currentValue.slice(5, 9)}`
+  if (cvLength < 11)
+    return `${currentValue.slice(0, 3)}-${currentValue.slice(3, 6)}-${currentValue.slice(6, 10)}`
+  return `${currentValue.slice(0, 3)}-${currentValue.slice(3, 7)}-${currentValue.slice(7, 11)}`
+}
+
+// 비밀번호는 화면에서 MD5 로 한 번 바꿔 보내고, 서버가 BCrypt 로 저장·대조한다 (ems 와 같은 방식)
+export const encryptPassword = (value) => cryptojs.MD5(String(value).replace(/\s/gi, '')).toString()
+
+// 값 하나를 종류에 맞게 검증한다. {success, value} 또는 {success: false, msg}
+export const validationOneValue = (value, type = null, isRequired) => {
+  if (isRequired && type !== 'checkbox' && (!value || value === '')) {
+    return {success: false, msg: '값을 입력해주세요.'}
+  } else {
+    if (value) {
+      switch (type) {
+        case 'number':
+          return {
+            success: true,
+            value: typeof value === 'string' ? Number(value.replace(/,/g, '')) : value,
+          }
+        case 'password': {
+          const passwordRegExp = /^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[!@#*.]).{8,}$/
+          if (passwordRegExp.test(value)) {
+            return {success: true, value: encryptPassword(value)}
+          } else {
+            return {
+              success: false,
+              msg: '영문 대소문자, 특수문자, 숫자를 모두 포함한 8자 이상으로 입력해주세요.',
+            }
+          }
+        }
+        case 'select':
+          return {success: true, value: value.value || value.value === 0 ? value.value : null}
+        case 'phone': {
+          const convertPhoneNumber = value.indexOf('-') > -1 ? value : makePhoneNumber(value)
+          if (/\d{3}-\d{3,4}-\d{4}/g.test(convertPhoneNumber)) {
+            return {success: true, value: convertPhoneNumber.replace(/\s/gi, '').replace(/-/g, '')}
+          } else {
+            return {success: false, msg: '연락처를 확인해주세요.'}
+          }
+        }
+        case 'email':
+          if (/^[a-zA-Z0-9+\-_.]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/.test(value)) {
+            return {success: true, value: value.replace(/\s/gi, '')}
+          } else {
+            return {success: false, msg: '이메일을 확인해주세요.'}
+          }
+        default:
+          return {
+            success: true,
+            value: typeof value === 'string' ? value.replace(/\s/gi, '') : value,
+          }
+      }
+    } else {
+      if (type === 'checkbox') {
+        return {success: true, value: Boolean(value)}
+      }
+      return {success: true, value: value === '' ? undefined : value}
+    }
+  }
+}

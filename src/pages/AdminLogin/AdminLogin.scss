@@ -1,0 +1,58 @@
+// 운영자 로그인
+.admin_login_container {
+  min-height: 100vh;
+  padding: 40px 0;
+
+  .login_card {
+    width: 460px;
+    background: var(--white);
+    border-radius: 20px;
+    box-shadow: var(--shadow-color);
+    overflow: hidden;
+
+    .login_logo {
+      height: 130px;
+      background: var(--primary-08);
+      .logo_text {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--primary-100);
+      }
+      .logo_sub {
+        margin-top: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--sub);
+      }
+    }
+
+    .login_wrap {
+      padding: 30px 36px 32px;
+
+      .login_title {
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 4px;
+        color: var(--ink);
+      }
+      .login_form,
+      .input_container,
+      .button_container {
+        width: 100%;
+      }
+      .btn_login {
+        margin-top: 6px;
+      }
+      .login_note {
+        font-size: 13px;
+        color: var(--sub);
+      }
+    }
+  }
+
+  .copyright {
+    font-size: 13px;
+    color: var(--grey-50);
+  }
+}
