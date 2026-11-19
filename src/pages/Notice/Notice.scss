@@ -1,0 +1,46 @@
+// 공지사항 목록 · 내용
+.notice_container {
+  .notice_row {
+    padding: 15px 0;
+    cursor: pointer;
+    .gap_6 {
+      gap: 6px;
+    }
+    .notice_title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    .badge.new {
+      padding: 2px 7px;
+      background: var(--mint);
+      color: var(--primary-100);
+    }
+    .lbl {
+      margin-top: 4px;
+    }
+  }
+
+  .notice_detail {
+    padding: 18px 18px 20px;
+    .detail_title {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .lbl {
+      margin: 6px 0 14px;
+    }
+    .detail_content {
+      padding-top: 14px;
+      border-top: 1px solid #e6eee9;
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--ink);
+      white-space: pre-line;
+      word-break: break-word;
+    }
+  }
+}

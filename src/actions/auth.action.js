@@ -36,6 +36,24 @@ export const getUserInfo = createAsyncThunk(
   },
 )
 
+export const putPassword = createAsyncThunk('auth/PUT_PASSWORD', async (param, {rejectWithValue}) => {
+  try {
+    const response = await AuthAPI.putPassword(param)
+    return response.data
+  } catch (e) {
+    return rejectWithValue(toRejectValue(e))
+  }
+})
+
+export const postWithdraw = createAsyncThunk('auth/POST_WITHDRAW', async (param, {rejectWithValue}) => {
+  try {
+    const response = await AuthAPI.postWithdraw(param)
+    return response.data
+  } catch (e) {
+    return rejectWithValue(toRejectValue(e))
+  }
+})
+
 const initialState = {
   loginUserInfo: null,
 }
@@ -62,6 +80,12 @@ const auth = createSlice({
       state.loginUserInfo = null
     })
 
+    // 회원 탈퇴: 토큰을 지운다
+    builder.addCase(postWithdraw.fulfilled, (state) => {
+      clearToken()
+      state.loginUserInfo = null
+    })
+
     // 로그인 사용자 정보 조회
     builder.addCase(getUserInfo.fulfilled, (state, {payload}) => {
       const loginUserInfo = payload.data
@@ -75,5 +99,7 @@ export const authActions = {
   login,
   logout,
   getUserInfo,
+  putPassword,
+  postWithdraw,
 }
 export default auth.reducer

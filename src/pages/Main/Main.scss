@@ -1,0 +1,257 @@
+// 참여자 메인
+.main_container {
+  // 후원 영역
+  .sponsor_card {
+    padding: 11px 14px;
+    .sponsor_text {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    .badge.sponsor {
+      background: var(--ink);
+      color: var(--white);
+    }
+    .badge.ad {
+      background: #e9eeeb;
+      color: #8a9a91;
+    }
+  }
+
+  // 절전 캠페인 상태 카드
+  .campaign_card {
+    .campaign_time {
+      margin-top: 3px;
+      font-size: 13px;
+    }
+    .bar {
+      margin-top: 12px;
+    }
+    &.none {
+      .icbox {
+        background: #eef1ef;
+      }
+      .card_title {
+        font-size: 16px;
+      }
+    }
+    &.planned {
+      background: var(--amber);
+      border-color: var(--amber-line);
+      .icbox {
+        background: var(--white);
+      }
+      .settlement {
+        flex: none;
+        text-align: right;
+        .settlement_label {
+          font-size: 12px;
+          font-weight: 600;
+          color: var(--amber-ink);
+        }
+        .settlement_amount {
+          font-size: 19px;
+          font-weight: 800;
+          color: var(--ink);
+        }
+      }
+      .bar {
+        background: rgba(245, 179, 1, 0.3);
+        > i {
+          background: #f5b301;
+        }
+      }
+    }
+    &.running {
+      background: var(--primary-100);
+      border-color: var(--primary-100);
+      color: var(--white);
+      .card_title {
+        color: var(--white);
+      }
+      .campaign_time {
+        opacity: 0.9;
+      }
+      .icbox {
+        background: rgba(255, 255, 255, 0.18);
+      }
+      .bar {
+        background: rgba(255, 255, 255, 0.28);
+        > i {
+          background: var(--white);
+        }
+      }
+    }
+  }
+
+  // 숫자 타일
+  .tile {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 8px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    text-align: center;
+
+    .hint {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--sub);
+    }
+    // 전기차 공급전력은 kW / kWh 두 값을 한 줄에 쓴다
+    .num.ev {
+      font-size: 18px;
+      line-height: 30px;
+      white-space: nowrap;
+    }
+    &.left,
+    &.estimate {
+      padding: 14px 16px;
+      text-align: left;
+    }
+    &.estimate {
+      background: var(--primary-100);
+      border-color: var(--primary-100);
+      .lbl {
+        font-weight: 600;
+        color: var(--white);
+        opacity: 0.9;
+      }
+      .num {
+        font-size: 30px;
+        color: var(--white);
+        .unit {
+          color: var(--white);
+        }
+      }
+    }
+  }
+
+  .pair {
+    margin-top: 8px;
+  }
+
+  // 누진 구간
+  .progressive_card {
+    display: block;
+    cursor: pointer;
+    .tier {
+      color: var(--primary-100);
+    }
+    .remain {
+      margin-top: 3px;
+      b {
+        color: var(--ink);
+      }
+    }
+    .tier_bars {
+      margin-top: 12px;
+      .bar > i {
+        background: var(--primary-100);
+        &.current {
+          background: #f5b301;
+        }
+      }
+      .tier_name {
+        margin-top: 5px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--sub);
+        &.on {
+          font-weight: 700;
+          color: var(--ink);
+        }
+      }
+    }
+  }
+
+  // 절전 실천 가이드
+  .guide_card {
+    .badge.running {
+      background: var(--mint);
+      color: var(--primary-100);
+    }
+    .remain_time {
+      margin: 8px 0 2px;
+      b {
+        font-size: 16px;
+      }
+    }
+    .guide_row {
+      padding: 13px 0;
+      border-top: 1px solid #e6eee9;
+      &:first-child {
+        border-top: none;
+      }
+      .guide_name {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .lbl {
+        margin-top: 2px;
+      }
+      .dimmed {
+        opacity: 0.55;
+      }
+    }
+    .check_count {
+      margin: 6px 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      span {
+        color: var(--primary-100);
+      }
+    }
+    .bar > i {
+      background: var(--primary-100);
+    }
+    .guide_note {
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+  }
+}
+
+// 누진 구간 요금 안내 창
+.progressive_sheet {
+  .rate_card {
+    margin-bottom: 10px;
+    padding: 14px 16px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    .lbl {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--sub);
+    }
+    .rate {
+      margin-top: 6px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ink);
+      .arrow {
+        margin: 0 8px;
+        color: var(--primary-100);
+      }
+    }
+    .badge.diff {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #fde4dc;
+      color: #c2401c;
+      font-size: 13px;
+      font-weight: 700;
+    }
+  }
+  .notes {
+    margin: 4px 0 16px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--sub);
+  }
+}

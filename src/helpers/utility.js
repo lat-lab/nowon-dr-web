@@ -103,3 +103,29 @@ export const getErrorInfo = (e, defaultMessage = '요청을 처리하지 못했�
   code: (e && e.data && e.data.code) || null,
   message: (e && e.data && e.data.ko) || defaultMessage,
 })
+
+// ---------- 화면 표시용 ----------
+// 숫자를 천 단위 구분 기호와 함께 보여준다. 값이 없으면 '-'
+//  - digits: 소수 자릿수 (끝자리 0 은 떼어낸다. 예: 78.0 -> 78, 81.3 -> 81.3)
+export const formatNumber = (value, digits = 1) => {
+  if (value === null || value === undefined || value === '' || Number.isNaN(Number(value))) return '-'
+  return convertThousandSeparator(Number(Number(value).toFixed(digits)), false, digits)
+}
+
+// 금액 (원 단위 정수). 값이 없으면 '-'
+export const formatWon = (value) => formatNumber(value, 0)
+
+// 'yyyy-MM-dd' 또는 'yyyy-MM-ddTHH:mm:ss' -> 'yyyy.MM.dd'
+export const formatDate = (value) => (value ? String(value).slice(0, 10).replace(/-/g, '.') : '-')
+
+// 'yyyy-MM-ddTHH:mm:ss' -> 'HH:mm'
+export const formatTime = (value) => (value ? String(value).slice(11, 16) : '-')
+
+// 남은 시간(분)을 읽기 쉽게 (예: 35 -> '35분', 95 -> '1시간 35분')
+export const formatMinutes = (minutes) => {
+  if (minutes === null || minutes === undefined) return '-'
+  if (minutes < 60) return `${minutes}분`
+  const hour = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  return rest ? `${hour}시간 ${rest}분` : `${hour}시간`
+}

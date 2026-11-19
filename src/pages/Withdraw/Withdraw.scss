@@ -1,0 +1,40 @@
+// 회원 탈퇴
+.app_frame .withdraw_container {
+  padding: 18px 22px 22px;
+  gap: 14px;
+
+  .warning_card {
+    background: var(--amber);
+    border-color: var(--amber-line);
+    .warning_title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .warning_desc {
+      margin-top: 8px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #5c4300;
+    }
+  }
+  .credit_card {
+    padding: 6px 16px;
+    .credit_row {
+      padding: 12px 0;
+      font-size: 14.5px;
+      color: var(--sub);
+      b {
+        color: var(--ink);
+      }
+      & + .credit_row {
+        border-top: 1px solid #e6eee9;
+      }
+    }
+  }
+  .confirm_error {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--red);
+  }
+}

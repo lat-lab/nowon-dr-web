@@ -7,7 +7,15 @@ import {
   KakaoConsentView,
   KakaoCallbackView,
   KakaoSignupView,
-  HomeView,
+  AppView,
+  MainView,
+  CreditView,
+  SettingsView,
+  NoticeListView,
+  NoticeDetailView,
+  PasswordChangeView,
+  TermsView,
+  WithdrawView,
   AdminLoginView,
   AdminView,
   AdminReadyView,
@@ -30,12 +38,30 @@ export const PERMISSION = {
 }
 
 // 라우팅 정의
-//  - 참여자 웹앱: /, /login, /signup, /kakao/consent, /kakao/callback, /kakao/signup
+//  - 참여자 웹앱 (로그인 전): /login, /signup, /kakao/consent, /kakao/callback, /kakao/signup
+//  - 참여자 웹앱 (로그인 뒤): /, /credit, /settings, /settings/notices, /settings/notices/:noticeId,
+//    /settings/password, /settings/terms, /settings/withdraw
 //  - 운영자 시스템: /admin/login, /admin, /admin/credits, /admin/households, /admin/events, /admin/alarms, /admin/etc
 export const routerData = [
   {
+    // 참여자 웹앱의 로그인 뒤 화면 틀. 로그인하지 않았으면 /login, 운영자 계정이면 /admin 으로 보낸다
     path: '/',
-    element: <HomeView />,
+    element: <AppView />,
+    children: [
+      {index: true, element: <MainView />},
+      {path: 'credit', element: <CreditView />},
+      {
+        path: 'settings',
+        children: [
+          {index: true, element: <SettingsView />},
+          {path: 'notices', element: <NoticeListView />},
+          {path: 'notices/:noticeId', element: <NoticeDetailView />},
+          {path: 'password', element: <PasswordChangeView />},
+          {path: 'terms', element: <TermsView />},
+          {path: 'withdraw', element: <WithdrawView />},
+        ],
+      },
+    ],
   },
   {
     path: 'login',

@@ -1,0 +1,100 @@
+// 참여자 웹앱의 로그인 뒤 화면 틀과 그 안에서 함께 쓰는 모양 (카드, 라벨, 숫자, 배지, 막대, 목록 줄)
+.app_frame {
+  min-height: 100vh;
+
+  // 화면 본문: 머리줄과 탭바 사이
+  .app_body {
+    padding: 14px 16px 18px;
+  }
+
+  .card {
+    padding: 14px 16px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+
+    .card_title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      small {
+        margin-left: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--sub);
+      }
+    }
+  }
+  .section_title {
+    margin-top: 6px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .lbl {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--sub);
+  }
+  .num {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--ink);
+    .unit {
+      margin-left: 3px;
+      font-size: 0.55em;
+      font-weight: 500;
+      color: var(--sub);
+    }
+  }
+
+  // 아이콘을 담는 둥근 네모
+  .icbox {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--mint);
+  }
+  .badge {
+    flex: none;
+    padding: 3px 9px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .bar {
+    height: 8px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    > i {
+      display: block;
+      height: 100%;
+      border-radius: 8px;
+    }
+  }
+
+  // 카드 안의 목록 줄
+  .list_card {
+    padding: 4px 16px;
+    .list_row {
+      padding: 13px 0;
+      border-top: 1px solid #e6eee9;
+      &:first-child {
+        border-top: none;
+      }
+    }
+  }
+
+  .empty_text {
+    padding: 22px 0;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--sub);
+  }
+}

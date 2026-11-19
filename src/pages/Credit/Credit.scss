@@ -1,0 +1,50 @@
+// 크레딧
+.credit_container {
+  .balance_card {
+    padding: 20px 20px 18px;
+    background: var(--primary-100);
+    border-color: var(--primary-100);
+    color: var(--white);
+    .balance_label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .balance {
+      margin: 4px 0 14px;
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.2;
+      .unit {
+        margin-left: 4px;
+        font-size: 16px;
+      }
+    }
+    .expected {
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 14px;
+    }
+  }
+
+  .credit_name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .amount {
+    flex: none;
+    font-size: 16px;
+    color: var(--primary-100);
+    &.amber {
+      color: var(--amber-ink);
+    }
+  }
+  .icbox.amber {
+    background: var(--amber);
+  }
+  .badge.settling {
+    background: var(--amber);
+    color: var(--amber-ink);
+  }
+}

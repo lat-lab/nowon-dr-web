@@ -1,6 +1,10 @@
 // 참여자 웹앱 아래 탭바
 .tab_bar {
   flex: none;
+  // 화면을 내려도 아래에 붙어 있다
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   padding: 8px 0 12px;

@@ -1,18 +1,21 @@
 import React from 'react'
 import classNames from 'classnames'
 import {map} from 'lodash-es'
+import {useNavigate} from 'react-router-dom'
 import {Icon} from 'react-xg-ui'
 
 import './TabBar.scss'
 
 const TAB_LIST = [
-  {id: 'home', name: '홈', icon: 'home24'},
-  {id: 'credit', name: '크레딧', icon: 'cash'},
-  {id: 'settings', name: '설정', icon: 'settings'},
+  {id: 'home', name: '홈', icon: 'home24', path: '/'},
+  {id: 'credit', name: '크레딧', icon: 'cash', path: '/credit'},
+  {id: 'settings', name: '설정', icon: 'settings', path: '/settings'},
 ]
 
-// 참여자 웹앱 아래 탭바 (홈·크레딧·설정). 화면 이동은 5단계에서 연결한다
-function TabBar({selectedTabId = 'home', onChange}) {
+// 참여자 웹앱 아래 탭바 (홈·크레딧·설정). 누르면 해당 화면으로 이동한다
+function TabBar({selectedTabId = 'home'}) {
+  const navigate = useNavigate()
+
   return (
     <div className="tab_bar">
       {map(TAB_LIST, (tab) => {
@@ -21,8 +24,9 @@ function TabBar({selectedTabId = 'home', onChange}) {
         return (
           <a
             key={tab.id}
+            id={`tab_${tab.id}`}
             className={classNames('tab_item flex_column', {on: isOn})}
-            onClick={() => onChange && onChange(tab.id)}>
+            onClick={() => !isOn && navigate(tab.path)}>
             <span className="pill flex center">
               <Icon
                 id={tab.icon}

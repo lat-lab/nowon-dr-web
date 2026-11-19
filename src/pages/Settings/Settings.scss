@@ -1,0 +1,47 @@
+// 설정
+.settings_container {
+  .user_card {
+    padding: 18px;
+    .avatar {
+      flex: none;
+      width: 54px;
+      height: 54px;
+      border-radius: 27px;
+      background: var(--mint);
+      color: var(--primary-100);
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .user_name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .lbl {
+      margin-top: 3px;
+    }
+  }
+  // 스위치가 줄 높이만큼 아래로 처지지 않게 한다
+  .switch_container {
+    flex: none;
+    display: flex;
+    align-items: center;
+  }
+  .menu_name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .menu_list {
+    .list_row {
+      padding: 16px 0;
+    }
+    a.list_row {
+      cursor: pointer;
+    }
+    .inquiry_tel {
+      font-weight: 700;
+      color: var(--primary-100);
+    }
+  }
+}
