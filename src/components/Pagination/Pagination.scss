@@ -1,0 +1,28 @@
+// 페이지 번호
+.pagination {
+  gap: 6px;
+  padding: 14px 8px 6px;
+
+  .arrow,
+  .page {
+    min-width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--grey-60);
+    cursor: pointer;
+    user-select: none;
+  }
+  .page {
+    padding: 0 6px;
+    &.on {
+      background: var(--primary-100);
+      color: var(--white);
+      font-weight: 700;
+      cursor: default;
+    }
+  }
+  .arrow.disabled {
+    cursor: default;
+  }
+}

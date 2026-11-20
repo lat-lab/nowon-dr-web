@@ -1,0 +1,12 @@
+// 운영자 알람 관리
+.admin_alarm_container {
+  .table_box {
+    padding-top: 8px;
+  }
+  .filter_box .select_container {
+    width: 190px;
+  }
+  .alarm_note b {
+    color: var(--ink);
+  }
+}

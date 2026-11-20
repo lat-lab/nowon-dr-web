@@ -1,0 +1,7 @@
+// 운영자 크레딧 관리
+.admin_credit_container {
+  .credit_cards {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+}

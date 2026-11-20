@@ -1,0 +1,59 @@
+// 운영자 기타
+.admin_etc_container {
+  grid-template-columns: 460px 1fr;
+  gap: 16px;
+  align-items: start;
+
+  .sec {
+    margin-bottom: 6px;
+  }
+  .etc_right {
+    min-width: 0;
+  }
+  .kv .manager {
+    display: block;
+    color: inherit;
+  }
+  .btn_logout.button_container {
+    width: 100%;
+    gap: 6px;
+  }
+  .btn_add.button_container {
+    gap: 4px;
+    padding: 0 14px;
+  }
+  .table_box .sec {
+    margin-bottom: 0;
+  }
+
+  .notice_form {
+    .sec {
+      margin-bottom: 12px;
+    }
+    .content_input {
+      width: 100%;
+      height: 150px;
+      padding: 12px 14px;
+      border: 1px solid var(--grey-20);
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--grey-100);
+      resize: none;
+      outline: none;
+      &:focus {
+        border-color: var(--primary-100);
+      }
+      &::placeholder {
+        color: var(--grey-40);
+      }
+    }
+    .btn_form.button_container {
+      width: 92px;
+    }
+    .is_notice_alert.done {
+      color: var(--primary-100);
+      background: var(--primary-08);
+    }
+  }
+}

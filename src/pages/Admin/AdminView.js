@@ -21,6 +21,9 @@ function AdminView(props) {
   const logout = useLogout(`${ADMIN_PATH}/login`)
   const logoutMember = useLogout('/login')
 
+  // 화면 제목 줄의 오른쪽 자리 (화면마다 안내 문구나 버튼을 넣는다. TitleRight 로 채운다)
+  const [titleRightEl, setTitleRightEl] = React.useState(null)
+
   const {loginUserInfo} = useSelector((state) => {
     return state['auth.action']
   }, shallowEqual)
@@ -57,7 +60,9 @@ function AdminView(props) {
           <Button type="user" size="md" onClick={logout}>
             <div className="flex flex_vertical_center">
               <span>
-                {PERMISSION_NAME[loginUserInfo.permissionId] || ''} <b>{loginUserInfo.userName}</b>님
+                {/* 서버의 permissionName 은 코드 이름(BUILDING_ADMIN)이라 화면 이름은 권한 번호로 정한다 */}
+                {PERMISSION_NAME[loginUserInfo.permissionId] || loginUserInfo.permissionName || ''}{' '}
+                <b>{loginUserInfo.userName}</b>님
               </span>
               <Icon id="logout" width={20} height={20} fill="#5d5d5d" />
             </div>
@@ -89,13 +94,16 @@ function AdminView(props) {
         </div>
 
         <div className="admin_main flex_column">
-          <div>
-            <p className="path">
-              {SERVICE_NAME} › {pageTitle}
-            </p>
-            <h2 className="page_title">{pageTitle}</h2>
+          <div className="flex flex_space_between flex_vertical_end">
+            <div>
+              <p className="path">
+                {SERVICE_NAME} › {pageTitle}
+              </p>
+              <h2 className="page_title">{pageTitle}</h2>
+            </div>
+            <div className="title_right" ref={setTitleRightEl} />
           </div>
-          {isAdmin && <Outlet context={{currentMenu, loginUserInfo}} />}
+          {isAdmin && <Outlet context={{currentMenu, loginUserInfo, titleRightEl, logout}} />}
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-// 운영자 시스템 메뉴 (REQ-12-01 ~ REQ-17-01). 화면 내용은 6단계에서 만든다
+// 운영자 시스템 메뉴 (REQ-12-01 ~ REQ-17-01)
 //  - path: /admin 아래 경로 ('' 은 /admin)
 export const adminMenuList = [
   {id: 'main', path: '', name: '메인', icon: 'dashboard24'},

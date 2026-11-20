@@ -8,6 +8,9 @@ import './DemandChart.scss'
 const PRIMARY = '#12895f'
 const SUB = '#55695e'
 
+// 캠페인 종료 시각까지 가로축을 늘릴 수 있는 최대 길이 (분)
+const MAX_EXTEND_MINUTES = 180
+
 // 'HH:mm' ↔ 분
 const toMinutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
 const toTime = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
@@ -15,7 +18,8 @@ const toTime = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, '0')
 // 현재 수요전력 그래프 (최근 2시간, 1분 단위)
 //  - data: [{time: 'HH:mm', kw}]
 //  - band: {from: 'HH:mm', to: 'HH:mm'} 캠페인 구간을 띠로 표시한다
-function DemandChart({data, band, height = 180}) {
+//  - tickInterval: 가로축 눈금 간격 (분). 참여자 웹앱 30분, 운영자 화면 15분
+function DemandChart({data, band, height = 180, tickInterval = 30}) {
   const options = React.useMemo(() => {
     const categories = map(data, 'time')
     const values = map(data, 'kw')
@@ -26,21 +30,32 @@ function DemandChart({data, band, height = 180}) {
 
     const plotBands = []
     if (band && categories.length) {
-      const first = categories[0]
-      // 캠페인이 아직 끝나지 않았으면 가로축을 종료 시각까지 늘려서 구간 전체가 보이게 한다 (값은 비워 둔다)
-      let last = toMinutes(categories[categories.length - 1])
-      const end = toMinutes(band.to)
-      while (last < end && toMinutes(first) <= last) {
-        last += 1
-        categories.push(toTime(last))
+      // 시각은 그래프의 첫 시각부터 몇 분 뒤인지로 비교한다 (자정을 넘는 구간도 순서가 맞게. 첫 시각보다 앞이면 음수)
+      const base = toMinutes(categories[0])
+      const rel = (time) => {
+        const diff = (toMinutes(time) - base + 1440) % 1440
+        return diff > 720 ? diff - 1440 : diff
       }
-      const lastTime = categories[categories.length - 1]
-      if (band.from <= lastTime && band.to >= first) {
-        const fromIndex = band.from <= first ? 0 : findIndex(categories, (time) => time >= band.from)
-        const toIndex = band.to >= lastTime ? categories.length - 1 : findIndex(categories, (time) => time >= band.to)
+      const from = rel(band.from)
+      const to = rel(band.to)
+      let last = rel(categories[categories.length - 1])
+      // 캠페인이 아직 끝나지 않았으면 가로축을 종료 시각까지 늘려서 구간 전체가 보이게 한다 (값은 비워 둔다)
+      if (to > last && to - last <= MAX_EXTEND_MINUTES) {
+        while (last < to) {
+          last += 1
+          categories.push(toTime((base + last) % 1440))
+        }
+      }
+      if (from <= last && to >= 0) {
+        const indexOf = (target) => {
+          if (target <= 0) return 0
+          if (target >= last) return categories.length - 1
+          const index = findIndex(categories, (time) => rel(time) >= target)
+          return index < 0 ? categories.length - 1 : index
+        }
         plotBands.push({
-          from: fromIndex,
-          to: toIndex,
+          from: indexOf(from),
+          to: indexOf(to),
           color: 'rgba(245,200,66,.38)',
           label: {text: '캠페인', style: {color: '#7a5200', fontWeight: '700', fontSize: '11px'}},
         })
@@ -69,7 +84,7 @@ function DemandChart({data, band, height = 180}) {
         // 값이 없는 뒤쪽(캠페인 종료 시각까지 늘린 부분)도 축에 포함한다
         min: 0,
         max: categories.length - 1,
-        tickInterval: 30,
+        tickInterval,
         lineColor: '#d5e2d9',
         tickLength: 0,
         labels: {style: {color: SUB, fontSize: '11px'}},
@@ -100,7 +115,7 @@ function DemandChart({data, band, height = 180}) {
       },
       series: [{name: '수요전력', data: values}],
     }
-  }, [data, band?.from, band?.to, height])
+  }, [data, band?.from, band?.to, height, tickInterval])
 
   if (!data || data.length === 0) {
     return (

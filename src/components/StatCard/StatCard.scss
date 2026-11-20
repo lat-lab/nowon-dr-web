@@ -1,0 +1,39 @@
+// 운영자 화면의 숫자 카드
+.stat_card {
+  padding: 16px 20px;
+  min-width: 0;
+
+  .stat_title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--grey-80);
+  }
+  .stat_value {
+    margin-top: 4px;
+    text-align: right;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+    .unit {
+      margin-left: 3px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--sub);
+    }
+  }
+  .stat_hint {
+    text-align: right;
+    font-size: 12px;
+    color: var(--sub);
+  }
+  &.dark {
+    background: var(--primary-100);
+    .stat_title,
+    .stat_value,
+    .stat_value .unit {
+      color: var(--white);
+    }
+  }
+}

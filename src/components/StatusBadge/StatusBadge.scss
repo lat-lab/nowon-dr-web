@@ -1,0 +1,30 @@
+// 상태 배지
+.status_badge {
+  display: inline-block;
+  min-width: 56px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+
+  &.done {
+    background: var(--primary-100);
+    color: var(--white);
+  }
+  &.wait {
+    background: var(--amber);
+    color: var(--amber-ink);
+  }
+  &.ing {
+    background: var(--primary-16);
+    color: var(--primary-100);
+  }
+  &.off {
+    background: var(--grey-08);
+    color: var(--grey-60);
+  }
+}

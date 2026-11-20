@@ -1,6 +1,5 @@
 import React from 'react'
 import {Navigate} from 'react-router-dom'
-import {map} from 'lodash-es'
 import {
   LoginView,
   SignupView,
@@ -18,9 +17,13 @@ import {
   WithdrawView,
   AdminLoginView,
   AdminView,
-  AdminReadyView,
+  AdminMainView,
+  AdminCreditView,
+  AdminHouseholdView,
+  AdminEventView,
+  AdminAlarmView,
+  AdminEtcView,
 } from './pages'
-import {adminMenuList} from './pages/Admin/const'
 
 // 노원에너지제로주택 한 곳만 쓴다 (로그인 뒤에는 서버가 준 건물명을 쓴다)
 export const SITE_NAME = '노원에너지제로주택'
@@ -98,11 +101,14 @@ export const routerData = [
       {
         // 운영자 틀(머리줄 + 메뉴) 안에 메뉴별 본문이 들어간다
         element: <AdminView />,
-        children: map(adminMenuList, (menu) =>
-          menu.path
-            ? {path: menu.path, element: <AdminReadyView />}
-            : {index: true, element: <AdminReadyView />},
-        ),
+        children: [
+          {index: true, element: <AdminMainView />},
+          {path: 'credits', element: <AdminCreditView />},
+          {path: 'households', element: <AdminHouseholdView />},
+          {path: 'events', element: <AdminEventView />},
+          {path: 'alarms', element: <AdminAlarmView />},
+          {path: 'etc', element: <AdminEtcView />},
+        ],
       },
       {
         path: '*',
