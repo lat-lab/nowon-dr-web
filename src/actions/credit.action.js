@@ -1,7 +1,6 @@
 import {createAsyncThunk, createSlice} from '@reduxjs/toolkit'
 import {toRejectValue} from '../helpers/utility'
 
-// api
 import * as CreditAPI from '../services/credit.service'
 
 export const getCredits = createAsyncThunk('credit/GET_CREDITS', async (param, {rejectWithValue}) => {
@@ -14,7 +13,7 @@ export const getCredits = createAsyncThunk('credit/GET_CREDITS', async (param, {
 })
 
 const initialState = {
-  credits: null, // {balance, pendingAmount, expectedBalance, pending, history}
+  credits: null,
 }
 
 const credit = createSlice({
@@ -22,7 +21,6 @@ const credit = createSlice({
   initialState,
   reducers: {},
   extraReducers: (builder) => {
-    // 크레딧
     builder.addCase(getCredits.fulfilled, (state, {payload}) => {
       state.credits = payload.data
     })

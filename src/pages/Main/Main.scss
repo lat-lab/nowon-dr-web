@@ -1,6 +1,4 @@
-// 참여자 메인
 .main_container {
-  // 후원 영역
   .sponsor_card {
     padding: 11px 14px;
     .sponsor_text {
@@ -19,7 +17,6 @@
     }
   }
 
-  // 절전 캠페인 상태 카드
   .campaign_card {
     .campaign_time {
       margin-top: 3px;
@@ -42,16 +39,16 @@
       .icbox {
         background: var(--white);
       }
-      .settlement {
+      .join_window {
         flex: none;
         text-align: right;
-        .settlement_label {
+        .join_label {
           font-size: 12px;
           font-weight: 600;
           color: var(--amber-ink);
         }
-        .settlement_amount {
-          font-size: 19px;
+        .join_time {
+          font-size: 17px;
           font-weight: 800;
           color: var(--ink);
         }
@@ -85,7 +82,6 @@
     }
   }
 
-  // 숫자 타일
   .tile {
     flex: 1;
     min-width: 0;
@@ -126,6 +122,10 @@
           color: var(--white);
         }
       }
+      .hint {
+        color: var(--white);
+        opacity: 0.9;
+      }
     }
   }
 
@@ -133,7 +133,15 @@
     margin-top: 8px;
   }
 
-  // 누진 구간
+  // 참여하기 버튼 위의 예상 크레딧 안내
+  .credit_note {
+    text-align: center;
+    line-height: 1.5;
+    b {
+      color: var(--primary-100);
+    }
+  }
+
   .progressive_card {
     display: block;
     cursor: pointer;
@@ -168,7 +176,6 @@
     }
   }
 
-  // 절전 실천 가이드
   .guide_card {
     .badge.running {
       background: var(--mint);

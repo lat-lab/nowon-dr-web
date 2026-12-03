@@ -9,9 +9,8 @@ const ICON = {
   info: {id: 'info', fill: '#12895f'},
 }
 
-// 참여자 웹앱 안내 창 (가입 불가 안내, 가입 완료, 준비 중 안내 등)
-//  - type: warning | success | info
-function NoticeDialog({isShow, type = 'warning', title, desc, confirmText = '확인', onConfirm}) {
+// subText, onSub: 확인 아래에 보조 버튼을 하나 더 둘 때
+function NoticeDialog({isShow, type = 'warning', title, desc, confirmText = '확인', onConfirm, subText, onSub}) {
   if (!isShow) return null
 
   const icon = ICON[type] || ICON.warning
@@ -26,6 +25,11 @@ function NoticeDialog({isShow, type = 'warning', title, desc, confirmText = '확
         <Button type="primary" size="lg" viewType="mobile" onClick={onConfirm}>
           {confirmText}
         </Button>
+        {subText && onSub && (
+          <Button type="line" size="lg" viewType="mobile" className="btn_sub" onClick={onSub}>
+            {subText}
+          </Button>
+        )}
       </div>
     </div>
   )

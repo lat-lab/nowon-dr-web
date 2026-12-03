@@ -11,12 +11,12 @@ import {settingsActions} from '../../actions/settings.action'
 
 import './Withdraw.scss'
 
-// 서버 오류 코드: 비밀번호 불일치
+// 서버 오류 코드
 const ERROR_INVALID_CURRENT_PASSWD = 'E0105'
 // 카카오로 가입한 계정은 비밀번호 없이 탈퇴한다
 const LOGIN_TYPE_KAKAO = 'KAKAO'
 
-// 회원 탈퇴 (REQ-02-03): 안내 확인 + 비밀번호 확인 뒤 탈퇴. 탈퇴하면 로그인 화면으로 간다
+// 회원 탈퇴 (REQ-02-03)
 function WithdrawView(props) {
   const navigate = useNavigate()
   const dispatch = useDispatch()

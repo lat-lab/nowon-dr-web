@@ -1,7 +1,6 @@
 import {createAsyncThunk, createSlice} from '@reduxjs/toolkit'
 import {toRejectValue} from '../helpers/utility'
 
-// api
 import * as SettingsAPI from '../services/settings.service'
 
 export const getSettings = createAsyncThunk('settings/GET_SETTINGS', async (param, {rejectWithValue}) => {
@@ -23,7 +22,7 @@ export const putNotification = createAsyncThunk('settings/PUT_NOTIFICATION', asy
 })
 
 const initialState = {
-  settings: null, // {userName, dong, ho, siteName, notiUseFlag, inquiryName, inquiryTel, loginTypeCode}
+  settings: null,
 }
 
 const settings = createSlice({
@@ -31,7 +30,6 @@ const settings = createSlice({
   initialState,
   reducers: {},
   extraReducers: (builder) => {
-    // 설정
     builder.addCase(getSettings.fulfilled, (state, {payload}) => {
       state.settings = payload.data
     })

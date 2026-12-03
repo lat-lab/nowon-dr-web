@@ -1,15 +1,16 @@
 import React from 'react'
 import {Outlet, useNavigate} from 'react-router-dom'
 import {hasToken} from '../../helpers'
-import {ADMIN_PATH, PERMISSION} from '../../const'
+import {ADMIN_PATH, PERMISSION, USER_STATUS} from '../../const'
+import {PendingView} from '../Pending'
 
 import {useDispatch, useSelector, shallowEqual} from 'react-redux'
 import {authActions} from '../../actions/auth.action'
 
 import './App.scss'
 
-// 참여자 웹앱의 로그인 뒤 화면 틀. 메인·크레딧·설정과 그 아래 화면이 모두 이 안에 들어간다
-//  - 로그인하지 않았으면 로그인으로, 운영자 계정이면 운영자 화면으로 보낸다
+// 참여자 웹앱의 로그인 뒤 화면 틀
+// 가입 확인 중·반려 계정은 참여자 화면 API(/app/**)가 막혀 있어 확인 중 화면만 보여준다
 function AppView(props) {
   const navigate = useNavigate()
   const dispatch = useDispatch()
@@ -33,10 +34,14 @@ function AppView(props) {
   }, [loginUserInfo])
 
   const isMember = loginUserInfo && loginUserInfo.permissionId === PERMISSION.MEMBER
+  const isWaiting =
+    isMember &&
+    (loginUserInfo.statusCode === USER_STATUS.PENDING || loginUserInfo.statusCode === USER_STATUS.REJECTED)
 
   return (
     <div className="app_container app_frame flex_column">
-      {isMember && <Outlet context={{loginUserInfo}} />}
+      {isMember &&
+        (isWaiting ? <PendingView loginUserInfo={loginUserInfo} /> : <Outlet context={{loginUserInfo}} />)}
     </div>
   )
 }

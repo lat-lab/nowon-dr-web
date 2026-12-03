@@ -1,7 +1,8 @@
 import React from 'react'
 import Highcharts from 'highcharts'
 import HighchartsReact from 'highcharts-react-official'
-import {map, findIndex, min, max} from 'lodash-es'
+import {map, filter, findIndex, min, max} from 'lodash-es'
+import {formatKw} from '../../helpers/utility'
 
 import './DemandChart.scss'
 
@@ -11,26 +12,45 @@ const SUB = '#55695e'
 // 캠페인 종료 시각까지 가로축을 늘릴 수 있는 최대 길이 (분)
 const MAX_EXTEND_MINUTES = 180
 
-// 'HH:mm' ↔ 분
 const toMinutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
 const toTime = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 
-// 현재 수요전력 그래프 (최근 2시간, 1분 단위)
-//  - data: [{time: 'HH:mm', kw}]
-//  - band: {from: 'HH:mm', to: 'HH:mm'} 캠페인 구간을 띠로 표시한다
-//  - tickInterval: 가로축 눈금 간격 (분). 참여자 웹앱 30분, 운영자 화면 15분
+// 세로축 눈금 간격: 값 범위를 4칸 안팎으로 나누는 1·2·5 단위
+const niceStep = (range) => {
+  if (!(range > 0)) return 1
+  const rough = range / 4
+  const pow = Math.pow(10, Math.floor(Math.log10(rough)))
+  const unit = rough / pow
+  return (unit <= 1 ? 1 : unit <= 2 ? 2 : unit <= 5 ? 5 : 10) * pow
+}
+// 소수 계산의 끝자리 오차를 없앤다 (0.30000000000000004 → 0.3)
+const tidy = (value) => Number(value.toFixed(6))
+
+// data: [{time: 'HH:mm', kw}], band: 캠페인 구간 {from: 'HH:mm', to: 'HH:mm'}, tickInterval: 가로축 눈금 간격(분)
 function DemandChart({data, band, height = 180, tickInterval = 30}) {
   const options = React.useMemo(() => {
     const categories = map(data, 'time')
     const values = map(data, 'kw')
 
-    // y 축: 데이터 범위를 20kW 단위로 넉넉하게 잡는다
-    const low = values.length ? Math.floor((min(values) - 5) / 20) * 20 : 0
-    const high = values.length ? Math.ceil((max(values) + 5) / 20) * 20 : 100
+    // y 축은 값 범위에 맞춰 잡는다 (위아래 10% 여유, 0 아래로는 내리지 않는다)
+    const numbers = filter(values, (value) => typeof value === 'number' && !Number.isNaN(value))
+    let low = 0
+    let high = 100
+    let step = 20
+    if (numbers.length) {
+      const valueMin = min(numbers)
+      const valueMax = max(numbers)
+      const span = valueMax - valueMin
+      const pad = span > 0 ? span * 0.1 : Math.max(Math.abs(valueMax) * 0.1, 0.1)
+      step = tidy(niceStep(span + pad * 2))
+      low = tidy(Math.floor((valueMin - pad) / step) * step)
+      if (valueMin >= 0 && low < 0) low = 0
+      high = tidy(Math.ceil((valueMax + pad) / step) * step)
+    }
 
     const plotBands = []
     if (band && categories.length) {
-      // 시각은 그래프의 첫 시각부터 몇 분 뒤인지로 비교한다 (자정을 넘는 구간도 순서가 맞게. 첫 시각보다 앞이면 음수)
+      // 첫 시각부터 몇 분 뒤인지로 비교한다 (자정을 넘는 구간도 순서가 맞게. 첫 시각보다 앞이면 음수)
       const base = toMinutes(categories[0])
       const rel = (time) => {
         const diff = (toMinutes(time) - base + 1440) % 1440
@@ -39,7 +59,7 @@ function DemandChart({data, band, height = 180, tickInterval = 30}) {
       const from = rel(band.from)
       const to = rel(band.to)
       let last = rel(categories[categories.length - 1])
-      // 캠페인이 아직 끝나지 않았으면 가로축을 종료 시각까지 늘려서 구간 전체가 보이게 한다 (값은 비워 둔다)
+      // 캠페인이 끝나지 않았으면 가로축을 종료 시각까지 늘린다 (값은 비워 둔다)
       if (to > last && to - last <= MAX_EXTEND_MINUTES) {
         while (last < to) {
           last += 1
@@ -76,12 +96,12 @@ function DemandChart({data, band, height = 180, tickInterval = 30}) {
       legend: {enabled: false},
       tooltip: {
         formatter: function () {
-          return `${this.x}<br/><b>${this.y} kW</b>`
+          return `${this.x}<br/><b>${formatKw(this.y)} kW</b>`
         },
       },
       xAxis: {
         categories,
-        // 값이 없는 뒤쪽(캠페인 종료 시각까지 늘린 부분)도 축에 포함한다
+        // 값이 없는 뒤쪽(늘린 부분)도 축에 포함한다
         min: 0,
         max: categories.length - 1,
         tickInterval,
@@ -93,7 +113,7 @@ function DemandChart({data, band, height = 180, tickInterval = 30}) {
       yAxis: {
         min: low,
         max: high,
-        tickInterval: 20,
+        tickInterval: step,
         title: {text: null},
         gridLineColor: '#e3ece6',
         labels: {style: {color: SUB, fontSize: '11px'}},

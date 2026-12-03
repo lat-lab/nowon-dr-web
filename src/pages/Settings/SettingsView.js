@@ -2,7 +2,7 @@ import React from 'react'
 import {map} from 'lodash-es'
 import {useNavigate} from 'react-router-dom'
 import {Button, Icon, Switch} from 'react-xg-ui'
-import {useLogout, getErrorInfo} from '../../helpers'
+import {useLogout, useTermsLinks, getErrorInfo} from '../../helpers'
 import {PageHead, TabBar, NoticeDialog} from '../../components'
 
 import {useDispatch, useSelector, shallowEqual} from 'react-redux'
@@ -14,7 +14,7 @@ const PRIMARY = '#12895f'
 // 카카오로 가입한 계정은 비밀번호가 없다
 const LOGIN_TYPE_KAKAO = 'KAKAO'
 
-// 설정 (REQ-02-03): 내 정보, 알림 설정, 공지사항·비밀번호 변경·약관·탈퇴·문의, 로그아웃
+// 설정 (REQ-02-03)
 function SettingsView(props) {
   const navigate = useNavigate()
   const dispatch = useDispatch()
@@ -23,6 +23,8 @@ function SettingsView(props) {
   const {settings} = useSelector((state) => {
     return state['settings.action']
   }, shallowEqual)
+
+  const {termsLinks} = useTermsLinks()
 
   const [notiUseFlag, setNotiUseFlag] = React.useState(false)
   const [dialog, setDialog] = React.useState(null)
@@ -35,7 +37,6 @@ function SettingsView(props) {
     if (settings) setNotiUseFlag(!!settings.notiUseFlag)
   }, [settings])
 
-  // 알림 설정은 바꾸는 즉시 저장한다. 실패하면 되돌린다
   const changeNotification = (checked) => {
     setNotiUseFlag(checked)
     dispatch(settingsActions.putNotification(checked))
@@ -50,7 +51,7 @@ function SettingsView(props) {
   const menuList = [
     {id: 'notices', name: '공지사항', path: '/settings/notices'},
     {id: 'password', name: '비밀번호 변경', path: '/settings/password', isHide: settings?.loginTypeCode === LOGIN_TYPE_KAKAO},
-    {id: 'terms', name: '서비스 이용약관', path: '/settings/terms'},
+    ...map(termsLinks, (item) => ({id: `terms_${item.path}`, name: item.name, path: `/settings/terms/${item.path}`})),
     {id: 'withdraw', name: '회원 탈퇴', path: '/settings/withdraw'},
   ].filter((menu) => !menu.isHide)
 

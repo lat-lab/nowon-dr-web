@@ -1,7 +1,6 @@
 import {createAsyncThunk, createSlice} from '@reduxjs/toolkit'
 import {toRejectValue} from '../helpers/utility'
 
-// api
 import * as MainAPI from '../services/main.service'
 
 export const getMain = createAsyncThunk('main/GET_MAIN', async (param, {rejectWithValue}) => {
@@ -32,7 +31,7 @@ export const putGuideCheck = createAsyncThunk('main/PUT_GUIDE_CHECK', async (par
 })
 
 const initialState = {
-  main: null, // {siteName, sponsorText, householdCount, power, campaign}
+  main: null,
 }
 
 const main = createSlice({
@@ -40,7 +39,6 @@ const main = createSlice({
   initialState,
   reducers: {},
   extraReducers: (builder) => {
-    // 참여자 메인 (전력 현황 + 절전 캠페인 상태)
     builder.addCase(getMain.fulfilled, (state, {payload}) => {
       state.main = payload.data
     })

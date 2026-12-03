@@ -5,15 +5,16 @@ import {Button, Checkbox, Icon} from 'react-xg-ui'
 import {
   useInterval,
   formatNumber,
-  formatWon,
+  formatKw,
   formatTime,
   formatDate,
   formatMinutes,
+  weatherHint,
   getErrorInfo,
 } from '../../helpers'
 import {PageHead, TabBar, DemandChart, NoticeDialog} from '../../components'
 import {SITE_NAME} from '../../const'
-import {ERROR_ALREADY_PARTICIPATED, REFRESH_INTERVAL} from './const'
+import {ERROR_ALREADY_PARTICIPATED, ERROR_HOUSEHOLD_ALREADY_PARTICIPATED, REFRESH_INTERVAL} from './const'
 import ProgressiveSheet from './ProgressiveSheet'
 
 import {useDispatch, useSelector, shallowEqual} from 'react-redux'
@@ -23,7 +24,8 @@ import './Main.scss'
 
 const PRIMARY = '#12895f'
 
-// 숫자 + 단위 타일
+const hasValue = (value) => value !== null && value !== undefined
+
 function Tile({label, value, unit, hint}) {
   return (
     <div className="tile">
@@ -55,7 +57,6 @@ function MainView(props) {
     getMain()
   }, [])
 
-  // 60초마다 다시 조회한다
   useInterval(getMain, REFRESH_INTERVAL)
 
   const power = main?.power || {}
@@ -63,14 +64,16 @@ function MainView(props) {
   const progressive = power.progressive
   const isPlanned = campaign.state === 'PLANNED'
   const isRunning = campaign.state === 'RUNNING'
+  // 참여는 세대 단위. 실천 체크는 누른 사람만 한다
   const isParticipated = !!campaign.participated
+  const isParticipatedByMe = !!campaign.participatedByMe
+  const joinWindow = `${formatTime(campaign.joinOpenDateTime)}~${formatTime(campaign.joinCloseDateTime)}`
 
   const showError = (e, defaultMessage) => {
     const {message} = getErrorInfo(e, defaultMessage)
     setDialog({type: 'warning', title: message, onConfirm: () => setDialog(null)})
   }
 
-  // 절전 캠페인 참여하기
   const participate = () => {
     if (isLoading || !campaign.eventId) return
     setIsLoading(true)
@@ -78,14 +81,14 @@ function MainView(props) {
       .unwrap()
       .then(() => getMain())
       .catch((e) => {
-        // 이미 참여한 경우에는 화면만 새로 고친다
-        if (getErrorInfo(e).code === ERROR_ALREADY_PARTICIPATED) getMain()
+        // 이미 참여한 경우(나 또는 같은 세대의 가족)에는 화면만 새로 고친다
+        const {code} = getErrorInfo(e)
+        if (code === ERROR_ALREADY_PARTICIPATED || code === ERROR_HOUSEHOLD_ALREADY_PARTICIPATED) getMain()
         else showError(e, '참여하지 못했습니다. 잠시 후 다시 시도해주세요.')
       })
       .finally(() => setIsLoading(false))
   }
 
-  // 절전 실천 가이드 체크 / 해제
   const checkGuide = (guideId, checked) => {
     dispatch(mainActions.putGuideCheck({eventId: campaign.eventId, guideId, checked}))
       .unwrap()
@@ -96,7 +99,15 @@ function MainView(props) {
       })
   }
 
-  // 캠페인 시각 표기. 오늘이 아니면 날짜를 앞에 붙인다
+  const joinButtonText = () => {
+    if (!(isPlanned || isRunning) || campaign.joinable) return '절전 캠페인 참여하기'
+    const now = new Date()
+    return new Date(campaign.joinOpenDateTime) > now
+      ? `${formatTime(campaign.joinOpenDateTime)}부터 참여할 수 있습니다`
+      : `참여가 마감되었습니다 (${formatTime(campaign.joinCloseDateTime)})`
+  }
+
+  // 오늘이 아니면 날짜를 앞에 붙인다
   const campaignTime = () => {
     const time = `${formatTime(campaign.startDateTime)}~${formatTime(campaign.endDateTime)}`
     const today = new Date()
@@ -105,7 +116,6 @@ function MainView(props) {
     return date === todayText ? time : `${date.slice(5)} ${time}`
   }
 
-  // ---------- 절전 캠페인 상태 카드 ----------
   const renderCampaignCard = () => {
     if (isRunning) {
       return (
@@ -121,6 +131,7 @@ function MainView(props) {
               <p className="campaign_time">
                 {campaignTime()} | {formatMinutes(campaign.minutesToEnd)} 후 종료 예정
               </p>
+              <p className="campaign_time">참여 마감 {formatTime(campaign.joinCloseDateTime)}</p>
             </div>
           </div>
           <div className="bar">
@@ -142,9 +153,9 @@ function MainView(props) {
                 {campaignTime()} | {formatMinutes(campaign.minutesToStart)} 후 시작
               </p>
             </div>
-            <div className="settlement">
-              <p className="settlement_label">예정 정산금</p>
-              <p className="settlement_amount">{formatWon(campaign.expectedSettlementAmount)}원</p>
+            <div className="join_window">
+              <p className="join_label">참여 가능 시간</p>
+              <p className="join_time">{joinWindow}</p>
             </div>
           </div>
           <div className="bar">
@@ -163,12 +174,11 @@ function MainView(props) {
     )
   }
 
-  // ---------- 누진 구간 카드 ----------
   const renderProgressive = () => {
     if (!progressive) return null
     const hasNext = progressive.nextTier !== null && progressive.nextTier !== undefined
 
-    // 구간별 막대 채움 비율: 지난 구간은 가득, 현재 구간은 쓴 만큼, 다음 구간은 비움
+    // 막대 채움 비율: 지난 구간은 가득, 현재 구간은 쓴 만큼, 다음 구간은 비움
     const fill = (tierNo) => {
       if (tierNo < progressive.tier) return 100
       if (tierNo > progressive.tier) return 0
@@ -217,7 +227,6 @@ function MainView(props) {
     )
   }
 
-  // ---------- 절전 실천 가이드 (진행 시) ----------
   const renderGuide = () => {
     const guides = campaign.guides || []
     const guideCount = campaign.guideCount || guides.length
@@ -239,10 +248,10 @@ function MainView(props) {
                 id={`guide_${guide.guideId}`}
                 size="lg"
                 checked={!!guide.checked}
-                disabled={!isParticipated}
+                disabled={!isParticipatedByMe}
                 onChange={(e) => checkGuide(guide.guideId, e.target.checked)}
               />
-              <div className={classNames('flex_grow', {dimmed: !isParticipated})}>
+              <div className={classNames('flex_grow', {dimmed: !isParticipatedByMe})}>
                 <p className="guide_name">{guide.guideName}</p>
                 <p className="lbl">{guide.guideDesc}</p>
               </div>
@@ -259,9 +268,11 @@ function MainView(props) {
           <i style={{width: `${guideCount ? (checkedCount / guideCount) * 100 : 0}%`}} />
         </div>
         <p className="lbl guide_note">
-          {isParticipated
+          {isParticipatedByMe
             ? '체크는 사용자 실행 확인용이며, 실제 감축실적은 계량값으로 검증합니다.'
-            : '참여하기를 누르면 실천 항목을 체크할 수 있습니다. 진행 중에 참여해도 정산금은 똑같이 나눕니다.'}
+            : isParticipated
+              ? `${campaign.participantName}님이 우리 세대로 참여 중입니다. 실천 체크는 참여한 분만 할 수 있습니다.`
+              : '참여하기를 누르면 실천 항목을 체크할 수 있습니다.'}
         </p>
       </div>
     )
@@ -276,7 +287,6 @@ function MainView(props) {
       <PageHead title={main?.siteName || SITE_NAME} />
 
       <div className="app_body main_container mobile_form flex_column gap_12 flex_grow">
-        {/* 후원 영역 */}
         {main?.sponsorText && (
           <div className="card sponsor_card flex flex_vertical_center gap_10">
             <span className="badge sponsor">후원</span>
@@ -289,32 +299,36 @@ function MainView(props) {
 
         {isRunning ? (
           <>
-            {/* 진행 시: 현재 수요전력, 목표 수요전력, 감축현황 */}
+            {/* 진행 시: 목표 수요전력 = 기준값 − 목표 감축량 */}
             <div className="flex gap_8">
-              <Tile label="현재 수요전력" value={formatNumber(power.currentDemandKw)} unit="kW" />
-              <Tile label="목표 수요전력" value={formatNumber(campaign.targetDemandKw)} unit="kW" />
+              <Tile label="현재 수요전력" value={formatKw(power.currentDemandKw)} unit="kW" />
               <Tile
-                label="감축현황"
-                value={formatNumber(campaign.currentReductionKw)}
+                label="목표 수요전력"
+                value={formatKw(campaign.targetDemandKw)}
                 unit="kW"
-                hint={`감축량 ${formatNumber(campaign.reductionKwh)}kWh`}
+                hint={hasValue(campaign.baselineKw) ? `기준 ${formatKw(campaign.baselineKw)}kW` : '기준값 계산 중'}
               />
+              <Tile label="감축현황" value={formatKw(campaign.currentReductionKw)} unit="kW" hint="지금 줄이는 전력" />
             </div>
             <div className="flex gap_8">
               <div className="tile estimate">
-                <p className="lbl">예상 정산 금액</p>
+                <p className="lbl">지금까지 감축량</p>
                 <p className="num">
-                  {formatWon(campaign.estimatedSettlementAmount)}
-                  <span className="unit">원</span>
+                  {formatKw(campaign.reductionKw)}
+                  <span className="unit">kW</span>
+                </p>
+                <p className="hint">
+                  목표 {formatKw(campaign.targetReductionKw)}kW
+                  {hasValue(campaign.goalReached) && (campaign.goalReached ? ' · 달성 중' : ' · 미달')}
                 </p>
               </div>
               <div className="tile left">
-                <p className="lbl">참여자 수</p>
+                <p className="lbl">참여 세대</p>
                 <p className="num">
                   {formatNumber(campaign.participantCount, 0)}
-                  <span className="unit">명</span>
+                  <span className="unit">세대</span>
                 </p>
-                <p className="hint">세대당 {formatWon(campaign.perHouseholdAmount)}원</p>
+                <p className="hint">세대당 1명 참여</p>
               </div>
             </div>
           </>
@@ -322,10 +336,25 @@ function MainView(props) {
           <>
             {/* 평상시 및 예정 시 */}
             <div className="flex gap_8">
-              <Tile label="현재 수요전력" value={formatNumber(power.currentDemandKw)} unit="kW" />
-              <Tile label="오늘 최대수요" value={formatNumber(power.todayMaxDemandKw)} unit="kW" />
+              <Tile label="현재 수요전력" value={formatKw(power.currentDemandKw)} unit="kW" />
+              <Tile label="오늘 최대수요" value={formatKw(power.todayMaxDemandKw)} unit="kW" />
               <Tile label="설비 허용용량" value={formatNumber(power.facilityCapacityKw)} unit="kW" />
             </div>
+            <div className="flex gap_8">
+              <Tile
+                label="날씨"
+                value={formatNumber(power.weather?.temperature, 1)}
+                unit="℃"
+                hint={weatherHint(power.weather)}
+              />
+              <Tile
+                label="오늘의 태양광 발전량"
+                value={formatNumber(power.todayPvKwh, 1)}
+                unit="kWh"
+                hint="오늘 0시부터 지금까지"
+              />
+            </div>
+            {/* 히트펌프 감축전력·전기차 공급전력: 값을 받을 곳이 정해질 때까지 보류한다
             <div className="flex gap_8">
               <Tile
                 label="히트펌프 감축전력"
@@ -343,10 +372,10 @@ function MainView(props) {
                 <p className="hint">현재 방전 가능한 전력</p>
               </div>
             </div>
+            */}
           </>
         )}
 
-        {/* 현재 수요전력 그래프 (최근 2시간). 진행 시에는 캠페인 구간을 표시한다 */}
         <div className="card">
           <p className="card_title">
             현재 수요전력<small>(최근 2시간)</small>
@@ -368,14 +397,14 @@ function MainView(props) {
                 <div className="flex_grow">
                   <p className="lbl">기본요금 산정기준</p>
                   <p className="num">
-                    {formatNumber(power.peak?.billingBasisKw)}
+                    {formatKw(power.peak?.billingBasisKw)}
                     <span className="unit">kW</span>
                   </p>
                 </div>
                 <div className="flex_grow">
                   <p className="lbl">이번 달</p>
                   <p className="num">
-                    {formatNumber(power.peak?.thisMonthKw)}
+                    {formatKw(power.peak?.thisMonthKw)}
                     <span className="unit">kW</span>
                   </p>
                 </div>
@@ -390,14 +419,14 @@ function MainView(props) {
                 <div className="flex_grow">
                   <p className="lbl">오늘 최저 전력</p>
                   <p className="num">
-                    {formatNumber(power.basePower?.todayMinKw)}
+                    {formatKw(power.basePower?.todayMinKw)}
                     <span className="unit">kW</span>
                   </p>
                 </div>
                 <div className="flex_grow">
                   <p className="lbl">평소 기본 전력</p>
                   <p className="num">
-                    {formatNumber(power.basePower?.usualKw)}
+                    {formatKw(power.basePower?.usualKw)}
                     <span className="unit">kW</span>
                   </p>
                 </div>
@@ -406,19 +435,27 @@ function MainView(props) {
           </>
         )}
 
-        {/* 평상시 비활성, 예정·진행중 참여 전 활성, 참여 후 "참여완료"(비활성) */}
+        {/* 예상 크레딧: 참여만으로 받는 금액(첫 참여 + 연속 참여) */}
+        {(isPlanned || isRunning) && hasValue(campaign.expectedCredit) && (
+          <p className="lbl credit_note">
+            {isParticipated ? '참여 크레딧' : '참여하면 받는 크레딧'} <b>{formatNumber(campaign.expectedCredit, 0)}원</b>
+            <br />
+            감축 성과금·목표 달성금은 다음 날 02:00에 정산됩니다.
+          </p>
+        )}
+
         {isParticipated ? (
           <Button type="primary" size="lg" viewType="mobile" disabled>
-            절전 캠페인 참여완료
+            {isParticipatedByMe ? '절전 캠페인 참여완료' : `우리 세대 참여완료 (${campaign.participantName}님)`}
           </Button>
         ) : (
           <Button
             type="primary"
             size="lg"
             viewType="mobile"
-            disabled={!(isPlanned || isRunning) || isLoading}
+            disabled={!(isPlanned || isRunning) || !campaign.joinable || isLoading}
             onClick={participate}>
-            절전 캠페인 참여하기
+            {joinButtonText()}
           </Button>
         )}
       </div>

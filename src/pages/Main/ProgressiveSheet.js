@@ -5,9 +5,7 @@ import {BottomSheet} from '../../components'
 import {formatNumber, formatWon} from '../../helpers'
 import {SEASON_NOTE} from './const'
 
-// 누진 구간 요금 안내 창
-//  - 다음 구간이 있으면: 다음 구간에 들어갈 때의 기본요금·전력량 요금 변동
-//  - 가장 높은 구간이면: 현재 요금만
+// 누진 구간 요금 안내 창: 다음 구간에 들어갈 때의 요금 변동, 가장 높은 구간이면 현재 요금만
 function ProgressiveSheet({isShow, progressive, onClose}) {
   if (!progressive) return null
 

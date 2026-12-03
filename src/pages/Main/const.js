@@ -11,6 +11,6 @@ export const SEASON_NOTE = {
 
 // 서버 오류 코드
 export const ERROR_ALREADY_PARTICIPATED = 'E0207'
+export const ERROR_HOUSEHOLD_ALREADY_PARTICIPATED = 'E0211'
 
-// 메인 화면을 다시 조회하는 간격 (60초)
 export const REFRESH_INTERVAL = 60 * 1000

@@ -12,7 +12,6 @@ const TAB_LIST = [
   {id: 'settings', name: '설정', icon: 'settings', path: '/settings'},
 ]
 
-// 참여자 웹앱 아래 탭바 (홈·크레딧·설정). 누르면 해당 화면으로 이동한다
 function TabBar({selectedTabId = 'home'}) {
   const navigate = useNavigate()
 

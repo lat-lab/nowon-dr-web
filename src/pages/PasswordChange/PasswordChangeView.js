@@ -9,7 +9,7 @@ import {authActions} from '../../actions/auth.action'
 
 import './PasswordChange.scss'
 
-// 서버 오류 코드: 기존 비밀번호 불일치
+// 서버 오류 코드
 const ERROR_INVALID_CURRENT_PASSWD = 'E0105'
 const MIN_PASSWORD_LENGTH = 8
 
@@ -93,7 +93,6 @@ function PasswordChangeView(props) {
       <form
         className="app_body password_container mobile_form flex_column flex_grow"
         onSubmit={(e) => {
-          // enter
           e.preventDefault()
           changePassword()
         }}>

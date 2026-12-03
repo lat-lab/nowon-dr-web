@@ -3,7 +3,6 @@ import {Icon} from 'react-xg-ui'
 
 import './BottomSheet.scss'
 
-// 참여자 웹앱 아래에서 올라오는 안내 창 (누진 구간 요금 안내 등)
 function BottomSheet({isShow, title, desc, onClose, children}) {
   if (!isShow) return null
 

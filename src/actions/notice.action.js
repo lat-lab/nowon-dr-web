@@ -1,7 +1,6 @@
 import {createAsyncThunk, createSlice} from '@reduxjs/toolkit'
 import {toRejectValue} from '../helpers/utility'
 
-// api
 import * as NoticeAPI from '../services/notice.service'
 
 export const getNotices = createAsyncThunk('notice/GET_NOTICES', async (param, {rejectWithValue}) => {
@@ -23,7 +22,7 @@ export const getNotice = createAsyncThunk('notice/GET_NOTICE', async (param, {re
 })
 
 const initialState = {
-  noticeList: null, // [{noticeId, title, createdDate, isNew}]
+  noticeList: null,
 }
 
 const notice = createSlice({
@@ -31,7 +30,6 @@ const notice = createSlice({
   initialState,
   reducers: {},
   extraReducers: (builder) => {
-    // 공지사항 목록
     builder.addCase(getNotices.fulfilled, (state, {payload}) => {
       state.noticeList = payload.data
     })
