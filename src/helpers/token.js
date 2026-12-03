@@ -1,9 +1,6 @@
 import {storage} from './storage'
 
-// 로그인 토큰 저장·확인·삭제
-//  - 기본은 sessionStorage (브라우저를 닫으면 사라진다)
-//  - "로그인 유지"를 고른 경우에만 localStorage 에도 남긴다
-
+// 기본은 sessionStorage, "로그인 유지"를 고른 경우에만 localStorage 에도 남긴다
 export const saveToken = ({accessToken, refreshToken}, isKeepLogin = false) => {
   storage.set('accessToken', accessToken)
   storage.set('refreshToken', refreshToken)

@@ -4,14 +4,20 @@ import {Checkbox, Icon, Modal} from 'react-xg-ui'
 
 import {useDispatch} from 'react-redux'
 import {signupActions} from '../../actions/signup.action'
+import {SIGNUP_MIN_AGE} from '../../helpers/utility'
+import TermsContent from '../TermsContent/TermsContent'
 
 import './TermsAgree.scss'
 
-// 약관 동의 묶음: 전체 동의 + 약관별 동의, "보기"를 누르면 약관 내용 창
-//  - form: helpers/useSignupForm 이 돌려준 값
+// 예: [필수] 서비스 이용약관 동의
+const termsLabel = (terms) =>
+  `${terms.requiredFlag ? '[필수]' : '[선택]'} ${terms.title}${/동의$/.test(terms.title) ? '' : ' 동의'}`
+
+// form: helpers/useSignupForm 이 돌려준 값
 function TermsAgree({form}) {
   const dispatch = useDispatch()
-  const {termsList, agreed, isAllAgreed, isError, handleOnAgree, handleOnAgreeAll} = form
+  const {termsList, agreed, isAgeChecked, isAllAgreed, isError, handleOnAgree, handleOnAgeCheck, handleOnAgreeAll} =
+    form
 
   const [viewTerms, setViewTerms] = React.useState(null)
 
@@ -42,7 +48,7 @@ function TermsAgree({form}) {
                 size="lg"
                 checked={!!agreed[terms.termsId]}
                 onChange={(e) => handleOnAgree(terms.termsId, e.target.checked)}>
-                {`${terms.title} 동의 ${terms.requiredFlag ? '(필수)' : '(선택)'}`}
+                {termsLabel(terms)}
               </Checkbox>
             </div>
             <a className="btn_view flex flex_vertical_center" onClick={() => openTerms(terms.termsId)}>
@@ -51,8 +57,17 @@ function TermsAgree({form}) {
             </a>
           </div>
         ))}
+        <div className="terms_row">
+          <Checkbox
+            id="termsAge"
+            size="lg"
+            checked={isAgeChecked}
+            onChange={(e) => handleOnAgeCheck(e.target.checked)}>
+            {`[필수] 만 ${SIGNUP_MIN_AGE}세 이상입니다.`}
+          </Checkbox>
+        </div>
       </div>
-      {isError.terms && <p className="terms_error">필수 약관에 동의해주세요.</p>}
+      {isError.terms && <p className="terms_error">필수 항목에 모두 동의해주세요.</p>}
 
       <Modal
         isShow={!!viewTerms}
@@ -65,7 +80,9 @@ function TermsAgree({form}) {
         close={() => setViewTerms(null)}
         style={{width: 'min(calc(100vw - 48px), 420px)'}}
         className="terms_modal">
-        <div className="terms_content">{viewTerms?.content}</div>
+        <div className="terms_content">
+          <TermsContent content={viewTerms?.content} />
+        </div>
       </Modal>
     </div>
   )

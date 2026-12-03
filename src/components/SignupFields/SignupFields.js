@@ -1,16 +1,27 @@
 import React from 'react'
-import {Select} from 'react-xg-ui'
+import {Input, Select} from 'react-xg-ui'
+import {formatBirthDate} from '../../helpers/utility'
 
 import './SignupFields.scss'
 
-// 가입 화면의 선택 묶음: 내 아파트, 동, 호수, 연령대
-//  - form: helpers/useSignupForm 이 돌려준 값
-//  - hint: 동·호수 아래에 보여줄 안내 문구
+// form: helpers/useSignupForm 이 돌려준 값
 function SignupFields({form, hint}) {
-  const {selected, isError, siteOptions, dongOptions, hoOptions, ageGroupOptions, handleOnSelect} = form
+  const {selected, birthDate, isError, siteOptions, dongOptions, hoOptions, handleOnSelect, handleOnBirthDate} = form
 
   return (
     <div className="signup_fields flex_column gap_14">
+      <Input
+        id="birthDate"
+        viewType="mobile"
+        size="lg"
+        label="생년월일"
+        placeholder="생년월일 8자리 (예: 19900101)"
+        value={formatBirthDate(birthDate)}
+        isState={isError.birthDate ? 'error' : 'default'}
+        errorMessage={isError.birthDate || ''}
+        onChange={({value}) => handleOnBirthDate(value)}
+      />
+
       <div className="field">
         <p className="field_label">내 아파트</p>
         <Select
@@ -55,20 +66,6 @@ function SignupFields({form, hint}) {
       </div>
 
       {hint && <p className="field_hint">{hint}</p>}
-
-      <div className="field">
-        <p className="field_label">연령대</p>
-        <Select
-          size="lg"
-          viewType="mobile"
-          placeholder="연령대를 선택하세요"
-          options={ageGroupOptions}
-          value={selected.ageGroup}
-          onChange={(item) => handleOnSelect('ageGroup', item)}
-          isState={isError.ageGroup ? 'error' : undefined}
-          errorMessage="연령대를 선택해주세요"
-        />
-      </div>
     </div>
   )
 }

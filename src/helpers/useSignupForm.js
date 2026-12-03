@@ -2,22 +2,24 @@ import React from 'react'
 import {filter, find, map} from 'lodash-es'
 import {useDispatch, useSelector, shallowEqual} from 'react-redux'
 import {signupActions} from '../actions/signup.action'
+import {checkBirthDate} from './utility'
 
-// 일반 가입과 카카오 가입이 함께 쓰는 입력 묶음
-//  - 내 아파트, 동, 호수, 연령대 선택과 약관 동의 상태를 관리한다
-//  - termsTypes: 화면에 보여줄 약관 종류
-export default function useSignupForm({termsTypes = ['SERVICE', 'PRIVACY']} = {}) {
+// 일반 가입과 카카오 가입이 함께 쓰는 입력 묶음. termsTypes: 화면에 보여줄 약관 종류
+export default function useSignupForm({termsTypes = ['SERVICE', 'PRIVACY', 'MARKETING']} = {}) {
   const dispatch = useDispatch()
 
   const {signupOptions, householdOptions} = useSelector((state) => {
     return state['signup.action']
   }, shallowEqual)
 
-  const [selected, setSelected] = React.useState({site: null, dong: null, ho: null, ageGroup: null})
+  const [selected, setSelected] = React.useState({site: null, dong: null, ho: null})
+  // 숫자만 8자리까지 담는다 (19900101)
+  const [birthDate, setBirthDate] = React.useState('')
   const [agreed, setAgreed] = React.useState({})
+  // 약관이 아니라 화면에서만 받고, 서버는 생년월일로 다시 확인한다
+  const [isAgeChecked, setIsAgeChecked] = React.useState(false)
   const [isError, setIsError] = React.useState({})
 
-  // 선택 항목 불러오기
   React.useEffect(() => {
     dispatch(signupActions.getSignupOptions())
   }, [])
@@ -26,23 +28,17 @@ export default function useSignupForm({termsTypes = ['SERVICE', 'PRIVACY']} = {}
     () => map(signupOptions?.sites || [], (site) => ({name: site.siteName, value: site.siteUuid})),
     [signupOptions],
   )
-  const ageGroupOptions = React.useMemo(
-    () => map(signupOptions?.ageGroups || [], (age) => ({name: age.name, value: age.code})),
-    [signupOptions],
-  )
   const termsList = React.useMemo(
     () => filter(signupOptions?.terms || [], (terms) => termsTypes.indexOf(terms.termsTypeCode) > -1),
     [signupOptions],
   )
 
-  // 아파트는 첫 번째를 기본으로 고른다 (지금은 노원에너지제로주택 한 곳)
   React.useEffect(() => {
     if (!selected.site && siteOptions.length > 0) {
       setSelected((state) => ({...state, site: siteOptions[0]}))
     }
   }, [siteOptions])
 
-  // 아파트가 정해지면 그 아파트의 동·호수 목록을 불러온다
   React.useEffect(() => {
     if (selected.site) {
       dispatch(signupActions.getSignupHouseholds(selected.site.value))
@@ -62,11 +58,15 @@ export default function useSignupForm({termsTypes = ['SERVICE', 'PRIVACY']} = {}
     setSelected((state) => ({
       ...state,
       [id]: item,
-      // 아파트를 바꾸면 동·호수를, 동을 바꾸면 호수를 다시 고른다
       ...(id === 'site' && {dong: null, ho: null}),
       ...(id === 'dong' && {ho: null}),
     }))
     setIsError((state) => ({...state, [id]: false}))
+  }
+
+  const handleOnBirthDate = (value) => {
+    setBirthDate(String(value || '').replace(/\D/g, '').slice(0, 8))
+    setIsError((state) => ({...state, birthDate: false}))
   }
 
   const handleOnAgree = (termsId, checked) => {
@@ -74,28 +74,36 @@ export default function useSignupForm({termsTypes = ['SERVICE', 'PRIVACY']} = {}
     setIsError((state) => ({...state, terms: false}))
   }
 
-  const isAllAgreed = termsList.length > 0 && termsList.every((terms) => agreed[terms.termsId])
+  const handleOnAgeCheck = (checked) => {
+    setIsAgeChecked(checked)
+    setIsError((state) => ({...state, terms: false}))
+  }
+
+  const isAllAgreed = termsList.length > 0 && termsList.every((terms) => agreed[terms.termsId]) && isAgeChecked
+  const isRequiredAgreed =
+    termsList.length > 0 && termsList.every((terms) => !terms.requiredFlag || agreed[terms.termsId]) && isAgeChecked
   const handleOnAgreeAll = (checked) => {
     const next = {}
     termsList.forEach((terms) => {
       next[terms.termsId] = checked
     })
     setAgreed(next)
+    setIsAgeChecked(checked)
     setIsError((state) => ({...state, terms: false}))
   }
 
-  // 검증. 통과하면 서버에 보낼 값을 돌려준다
   const validation = () => {
+    const birth = checkBirthDate(birthDate)
     const error = {
       site: !selected.site,
       dong: !selected.dong,
       ho: !selected.ho,
-      ageGroup: !selected.ageGroup,
-      terms: termsList.some((terms) => terms.requiredFlag && !agreed[terms.termsId]),
+      birthDate: birth.error || false,
+      terms: !isRequiredAgreed,
     }
     setIsError(error)
 
-    if (error.site || error.dong || error.ho || error.ageGroup || error.terms) {
+    if (error.site || error.dong || error.ho || error.birthDate || error.terms) {
       return {success: false}
     }
     return {
@@ -104,7 +112,7 @@ export default function useSignupForm({termsTypes = ['SERVICE', 'PRIVACY']} = {}
         siteUuid: selected.site.value,
         dong: selected.dong.value,
         ho: selected.ho.value,
-        ageGroupCode: selected.ageGroup.value,
+        birthDate: birth.value,
         agreedTermsIds: map(
           filter(termsList, (terms) => agreed[terms.termsId]),
           'termsId',
@@ -115,17 +123,21 @@ export default function useSignupForm({termsTypes = ['SERVICE', 'PRIVACY']} = {}
 
   return {
     selected,
+    birthDate,
     agreed,
+    isAgeChecked,
     isError,
     isAllAgreed,
+    isRequiredAgreed,
     siteOptions,
     dongOptions,
     hoOptions,
-    ageGroupOptions,
     termsList,
     allTerms: signupOptions?.terms || [],
     handleOnSelect,
+    handleOnBirthDate,
     handleOnAgree,
+    handleOnAgeCheck,
     handleOnAgreeAll,
     validation,
   }

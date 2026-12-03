@@ -1,0 +1,48 @@
+.terms_text {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #33443b;
+  text-align: left;
+  white-space: pre-line;
+  word-break: break-word;
+
+  &.html {
+    white-space: normal;
+
+    h2 {
+      margin: 18px 0 6px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+    p {
+      margin: 4px 0;
+    }
+    ul {
+      margin: 4px 0;
+      padding-left: 18px;
+      list-style: disc;
+    }
+    table {
+      width: 100%;
+      margin: 8px 0;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    th,
+    td {
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th {
+      background: var(--mint);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+  }
+}

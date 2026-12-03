@@ -1,14 +1,16 @@
 import React from 'react'
+import {map} from 'lodash-es'
 import {useNavigate} from 'react-router-dom'
 import {Input, Checkbox, Button, Icon} from 'react-xg-ui'
-import {useLogin, hasToken} from '../../helpers'
+import {useLogin, useKakaoLogin, useTermsLinks, hasToken} from '../../helpers'
+import {NoticeDialog} from '../../components'
 import {SERVICE_NAME} from '../../const'
 
 import './Login.scss'
 
 const PRIMARY = '#12895f'
 
-// 참여자 로그인 (REQ-01-01): ID/PW 로그인, 카카오 간편 로그인, 회원가입 이동
+// 참여자 로그인 (REQ-01-01)
 function LoginView(props) {
   const navigate = useNavigate()
   const {values, isError, isKeepLogin, isLoading, setIsKeepLogin, handleOnChange, login} = useLogin({
@@ -16,15 +18,13 @@ function LoginView(props) {
     redirectPath: '/',
   })
 
-  // 이미 로그인되어 있으면 홈으로
   React.useEffect(() => {
     if (hasToken()) navigate('/', {replace: true})
   }, [])
 
-  // 카카오 로그인은 정보 수집 동의 화면을 먼저 거친다
-  const loginWithKakao = () => {
-    navigate('/kakao/consent')
-  }
+  const kakao = useKakaoLogin()
+
+  const {termsLinks} = useTermsLinks()
 
   return (
     <div className="app_container login_container flex_column">
@@ -43,7 +43,6 @@ function LoginView(props) {
         <form
           className="login_form flex_column gap_14"
           onSubmit={(e) => {
-            // enter
             e.preventDefault()
             login()
           }}>
@@ -100,12 +99,24 @@ function LoginView(props) {
           size="lg"
           viewType="mobile"
           className="btn_kakao"
-          onClick={loginWithKakao}>
+          onClick={kakao.startKakao}
+          disabled={kakao.isLoading}>
           카카오톡 로그인
         </Button>
         <Button type="line" size="lg" viewType="mobile" onClick={() => navigate('/signup')}>
           회원가입
         </Button>
+
+        <div className="login_terms">
+          <p>회원가입 시 아래 약관에 동의하셨습니다.</p>
+          <div className="terms_links flex">
+            {map(termsLinks, (item) => (
+              <a key={item.path} id={`termsLink_${item.path}`} onClick={() => navigate(`/terms/${item.path}`)}>
+                {item.shortName}({item.isRequired ? '필수' : '선택'})
+              </a>
+            ))}
+          </div>
+        </div>
 
         <p className="copyright">
           Copyright (C) 2026 (주)라스트애플트리.
@@ -113,6 +124,8 @@ function LoginView(props) {
           All rights reserved.
         </p>
       </div>
+
+      <NoticeDialog isShow={!!kakao.dialog} {...kakao.dialog} />
     </div>
   )
 }

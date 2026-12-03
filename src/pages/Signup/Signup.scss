@@ -1,7 +1,19 @@
-// 회원가입
 .signup_container {
   .signup_wrap {
     padding: 16px 22px 28px;
+
+    .signup_title {
+      margin-top: 10px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .signup_desc {
+      margin-top: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--sub);
+    }
 
     .avatar {
       width: 84px;

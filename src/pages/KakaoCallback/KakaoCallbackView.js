@@ -1,7 +1,7 @@
 import React from 'react'
 import {useNavigate, useSearchParams} from 'react-router-dom'
 import {Loader} from 'react-xg-ui'
-import {getErrorInfo} from '../../helpers'
+import {getErrorInfo, useKakaoLogin} from '../../helpers'
 import {NoticeDialog} from '../../components'
 
 import {useDispatch} from 'react-redux'
@@ -9,10 +9,10 @@ import {kakaoActions} from '../../actions/kakao.action'
 
 import './KakaoCallback.scss'
 
-// 카카오 인가 후 돌아오는 화면 (/kakao/callback?code=...)
-//  - 가입된 계정이면 로그인되어 홈으로, 아니면 동·호수를 입력하는 카카오 가입 화면으로 간다
+// 카카오 인가 후 돌아오는 화면 (/kakao/callback?code=...): 가입된 계정이면 홈으로, 처음이면 정보 수집 동의 화면으로
 function KakaoCallbackView(props) {
   const navigate = useNavigate()
+  const {leaveKakao} = useKakaoLogin()
   const dispatch = useDispatch()
   const [searchParams] = useSearchParams()
 
@@ -35,7 +35,7 @@ function KakaoCallbackView(props) {
         if (response.data && response.data.registered) {
           window.location.href = '/'
         } else {
-          navigate('/kakao/signup', {replace: true})
+          navigate('/kakao/consent', {replace: true})
         }
       })
       .catch((e) => {
@@ -44,7 +44,7 @@ function KakaoCallbackView(props) {
           type: 'warning',
           title: '카카오 로그인을 하지 못했습니다',
           desc: message,
-          onConfirm: () => navigate('/login', {replace: true}),
+          onConfirm: leaveKakao,
         })
       })
   }, [])

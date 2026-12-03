@@ -3,10 +3,9 @@ import {toRejectValue} from '../helpers/utility'
 import {storage} from '../helpers/storage'
 import {saveToken} from '../helpers/token'
 
-// api
 import * as KakaoAPI from '../services/kakao.service'
 
-// 카카오 가입 전 임시 정보(signupToken, 카카오에서 받은 정보)를 담아 두는 sessionStorage 키
+// 카카오 가입 전 임시 정보를 담아 두는 sessionStorage 키
 export const KAKAO_SIGNUP_KEY = 'kakaoSignup'
 
 export const getKakaoConfig = createAsyncThunk(
@@ -46,7 +45,7 @@ export const postKakaoSignup = createAsyncThunk(
 )
 
 const initialState = {
-  kakaoConfig: null, // {enabled, authorizeUrl}
+  kakaoConfig: null,
 }
 
 const kakao = createSlice({
@@ -58,20 +57,20 @@ const kakao = createSlice({
       state.kakaoConfig = payload.data
     })
 
-    // 카카오 로그인: 가입된 계정이면 토큰 저장, 아니면 가입 화면에서 쓸 임시 정보 저장
+    // 카카오 로그인은 항상 로그인을 유지한다
     builder.addCase(postKakaoLogin.fulfilled, (state, {payload}) => {
       const data = payload.data || {}
       if (data.registered) {
-        saveToken(data)
+        saveToken(data, true)
       } else {
         storage.set(KAKAO_SIGNUP_KEY, {signupToken: data.signupToken, profile: data.profile})
       }
     })
 
-    // 카카오 가입: 바로 로그인된다
+    // 관리사무소 확인 중(PENDING)이어도 토큰을 받아 바로 로그인된다
     builder.addCase(postKakaoSignup.fulfilled, (state, {payload}) => {
       storage.remove(KAKAO_SIGNUP_KEY)
-      saveToken(payload.data)
+      saveToken(payload.data, true)
     })
   },
 })

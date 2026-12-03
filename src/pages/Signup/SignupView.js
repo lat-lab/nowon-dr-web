@@ -1,7 +1,7 @@
 import React from 'react'
 import {useNavigate} from 'react-router-dom'
 import {Input, Button, Icon} from 'react-xg-ui'
-import {useSignupForm, validationOneValue, encryptPassword, getErrorInfo} from '../../helpers'
+import {useSignupForm, useKakaoLogin, validationOneValue, encryptPassword, getErrorInfo} from '../../helpers'
 import {PageHead, SignupFields, TermsAgree, NoticeDialog} from '../../components'
 
 import {useDispatch} from 'react-redux'
@@ -9,16 +9,19 @@ import {signupActions} from '../../actions/signup.action'
 
 import './Signup.scss'
 
-// 서버 오류 코드
-const ERROR_NOT_MATCHED = 'E0101' // 거주자 명단 불일치
-const ERROR_ALREADY_JOINED = 'E0102' // 이미 가입된 세대
+const STATUS_PENDING = 'PENDING'
 
-// 회원가입 (REQ-01-02): 거주자 확인 정보 입력 + 약관 동의. 관리사무소 거주자 명단과 대조한다
+const STEP_TERMS = 'terms'
+const STEP_INFO = 'info'
+
+// 회원가입 (REQ-01-02): 약관 동의 → 거주자 확인 정보 입력
 function SignupView(props) {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const form = useSignupForm()
+  const kakao = useKakaoLogin()
 
+  const [step, setStep] = React.useState(STEP_TERMS)
   const [values, setValues] = React.useState({
     userName: '',
     userId: '',
@@ -38,7 +41,7 @@ function SignupView(props) {
     }
   }
 
-  // 입력값 검증. 통과하면 서버에 보낼 값을 돌려준다
+  // 통과하면 서버에 보낼 값을 돌려준다
   const validation = () => {
     const error = {}
 
@@ -84,33 +87,28 @@ function SignupView(props) {
     setIsLoading(true)
     dispatch(signupActions.postSignup(param))
       .unwrap()
-      .then(() => {
-        setDialog({
-          type: 'success',
-          title: '가입되었습니다',
-          desc: '가입한 아이디로 로그인해 주세요.',
-          onConfirm: () => navigate('/login'),
-        })
+      .then((response) => {
+        // 사전 등록 명단과 맞지 않으면 관리사무소 확인 중(PENDING)으로 가입된다
+        const isPending = response.data && response.data.statusCode === STATUS_PENDING
+        setDialog(
+          isPending
+            ? {
+                type: 'info',
+                title: '가입 신청이 접수되었습니다',
+                desc: '관리사무소 확인 후 이용할 수 있습니다.\n가입한 아이디로 로그인하면 확인 상태를 볼 수 있습니다.',
+                onConfirm: () => navigate('/login'),
+              }
+            : {
+                type: 'success',
+                title: '가입되었습니다',
+                desc: '가입한 아이디로 로그인해 주세요.',
+                onConfirm: () => navigate('/login'),
+              },
+        )
       })
       .catch((e) => {
-        const {code, message} = getErrorInfo(e, '가입하지 못했습니다. 잠시 후 다시 시도해주세요.')
-        if (code === ERROR_NOT_MATCHED) {
-          setDialog({
-            type: 'warning',
-            title: '거주자 명단과 일치하지 않습니다',
-            desc: '입력한 이름, 동·호수, 전화번호를 다시 확인해 주세요.\n정보가 맞다면 관리사무소에 문의해 주세요.',
-            onConfirm: () => setDialog(null),
-          })
-        } else if (code === ERROR_ALREADY_JOINED) {
-          setDialog({
-            type: 'warning',
-            title: '이미 가입된 세대입니다',
-            desc: '한 세대에는 계정 하나만 만들 수 있습니다.\n가입한 적이 없다면 관리사무소에 문의해 주세요.',
-            onConfirm: () => setDialog(null),
-          })
-        } else {
-          setErrorMessage(message)
-        }
+        const {message} = getErrorInfo(e, '가입하지 못했습니다. 잠시 후 다시 시도해주세요.')
+        setErrorMessage(message)
       })
       .finally(() => setIsLoading(false))
   }
@@ -125,9 +123,36 @@ function SignupView(props) {
     onChange: ({id, value}) => handleOnChange(id, value),
   })
 
+  if (step === STEP_TERMS) {
+    return (
+      <div className="app_container signup_container flex_column">
+        <PageHead title="회원가입" onClose={() => navigate('/login')} />
+
+        <div className="signup_wrap mobile_form flex_column gap_14">
+          <div>
+            <h1 className="signup_title">약관에 동의해 주세요</h1>
+            <p className="signup_desc">절전 캠페인 서비스를 이용하려면 아래 내용에 동의가 필요합니다.</p>
+          </div>
+
+          <TermsAgree form={form} />
+
+          <Button
+            id="termsNext"
+            type="primary"
+            size="lg"
+            viewType="mobile"
+            onClick={() => setStep(STEP_INFO)}
+            disabled={!form.isRequiredAgreed}>
+            동의하고 계속하기
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="app_container signup_container flex_column">
-      <PageHead title="회원가입" onClose={() => navigate('/login')} />
+      <PageHead title="회원가입" onBack={() => setStep(STEP_TERMS)} onClose={() => navigate('/login')} />
 
       <div className="signup_wrap mobile_form flex_column gap_14">
         <div className="avatar flex center">
@@ -137,14 +162,14 @@ function SignupView(props) {
         <Input
           {...inputProps('userName')}
           label="이름"
-          placeholder="세대주와 동일한 정확한 이름을 입력하세요"
+          placeholder="정확한 이름을 입력하세요"
         />
         <Input {...inputProps('userId')} label="아이디" placeholder="이메일을 입력하세요" />
         <Input
           {...inputProps('mobileNumber')}
           type="phone"
           label="전화번호"
-          placeholder="관리사무소에 등록된 휴대전화 번호"
+          placeholder="휴대전화 번호를 입력하세요"
         />
         <Input
           {...inputProps('pwd')}
@@ -165,9 +190,8 @@ function SignupView(props) {
 
         <SignupFields
           form={form}
-          hint="이름, 동·호수, 전화번호가 관리사무소 거주자 명단과 일치해야 회원가입이 됩니다."
+          hint="이름, 생년월일, 동·호수가 관리사무소에 사전 등록된 정보와 같으면 바로 가입됩니다. 다르면 관리사무소 확인 후 이용할 수 있습니다."
         />
-        <TermsAgree form={form} />
 
         {errorMessage && <span className="is_error_alert">{errorMessage}</span>}
 
@@ -179,12 +203,14 @@ function SignupView(props) {
           size="lg"
           viewType="mobile"
           className="btn_kakao"
-          onClick={() => navigate('/kakao/consent')}>
+          onClick={kakao.startKakao}
+          disabled={kakao.isLoading}>
           카카오로 간편 가입
         </Button>
       </div>
 
       <NoticeDialog isShow={!!dialog} {...dialog} />
+      <NoticeDialog isShow={!!kakao.dialog} {...kakao.dialog} />
     </div>
   )
 }

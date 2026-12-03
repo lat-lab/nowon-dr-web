@@ -1,7 +1,6 @@
 import {createAsyncThunk, createSlice} from '@reduxjs/toolkit'
 import {toRejectValue} from '../helpers/utility'
 
-// api
 import * as SignupAPI from '../services/signup.service'
 
 export const getSignupOptions = createAsyncThunk(
@@ -47,8 +46,8 @@ export const postSignup = createAsyncThunk('signup/POST_SIGNUP', async (param, {
 })
 
 const initialState = {
-  signupOptions: null, // {sites, ageGroups, terms}
-  householdOptions: null, // {dongs: [{dong, hos}]}
+  signupOptions: null,
+  householdOptions: null,
 }
 
 const signup = createSlice({
@@ -56,12 +55,10 @@ const signup = createSlice({
   initialState,
   reducers: {},
   extraReducers: (builder) => {
-    // 가입 화면 선택 항목
     builder.addCase(getSignupOptions.fulfilled, (state, {payload}) => {
       state.signupOptions = payload.data
     })
 
-    // 동·호수 목록
     builder.addCase(getSignupHouseholds.pending, (state) => {
       state.householdOptions = null
     })

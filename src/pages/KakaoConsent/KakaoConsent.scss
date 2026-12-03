@@ -1,4 +1,3 @@
-// 카카오 정보 수집 동의
 .kakao_consent_container {
   .consent_wrap {
     padding: 26px 22px 28px;
@@ -9,7 +8,7 @@
       margin: 0 auto;
       border-radius: 43px;
       background: var(--kakao);
-      // 카카오 말풍선 (라이브러리에 아이콘이 없어 모양만 그린다)
+      // 라이브러리에 카카오 아이콘이 없어 말풍선 모양만 그린다
       .kakao_bubble {
         position: relative;
         width: 30px;
