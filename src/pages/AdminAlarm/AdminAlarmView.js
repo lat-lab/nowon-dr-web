@@ -131,13 +131,6 @@ function AdminAlarmView(props) {
         />
         <Pagination page={page} total={data?.total} limit={LIMIT} onChange={(nextPage) => getAlarms(nextPage, applied)} />
       </div>
-
-      <div className="note alarm_note">
-        <b>※ 이벤트 알람은 카카오톡 알림톡으로 발송됩니다.</b>
-        <br />
-        알림톡은 유료 서비스입니다. 발송 키가 설정되기 전에는 이력만 남고 실제로 보내지 않습니다(미발송). 발송 결과의 성공은 발송
-        요청이 접수된 건수입니다.
-      </div>
     </div>
   )
 }

@@ -63,17 +63,18 @@
       min-width: 0;
       padding: 0 24px 24px 0;
 
-      .path {
-        font-size: 13px;
-        color: var(--grey-50);
+      .title_row {
+        min-height: 40px;
       }
       .page_title {
-        margin-top: 4px;
         font-size: 24px;
         font-weight: 700;
         color: var(--ink);
       }
       .title_right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
         font-size: 13px;
         color: var(--sub);
       }

@@ -92,13 +92,8 @@ function AdminView(props) {
         </div>
 
         <div className="admin_main flex_column">
-          <div className="flex flex_space_between flex_vertical_end">
-            <div>
-              <p className="path">
-                {SERVICE_NAME} › {pageTitle}
-              </p>
-              <h2 className="page_title">{pageTitle}</h2>
-            </div>
+          <div className="title_row flex flex_space_between flex_vertical_center">
+            <h2 className="page_title">{pageTitle}</h2>
             <div className="title_right" ref={setTitleRightEl} />
           </div>
           {isAdmin && <Outlet context={{currentMenu, loginUserInfo, titleRightEl, logout}} />}
