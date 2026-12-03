@@ -12,8 +12,7 @@ import {authActions} from '../../actions/auth.action'
 
 import './Admin.scss'
 
-// 운영자 시스템 틀: 위 머리줄(서비스명 + 건물명, 로그인 사용자) + 왼쪽 메뉴 + 본문(Outlet)
-//  - 로그인하지 않았으면 운영자 로그인으로, 참여자 계정이면 로그아웃시키고 참여자 로그인으로 보낸다
+// 운영자 시스템 틀: 머리줄 + 왼쪽 메뉴 + 본문(Outlet). 참여자 계정이면 로그아웃시키고 참여자 로그인으로 보낸다
 function AdminView(props) {
   const navigate = useNavigate()
   const location = useLocation()
@@ -21,7 +20,7 @@ function AdminView(props) {
   const logout = useLogout(`${ADMIN_PATH}/login`)
   const logoutMember = useLogout('/login')
 
-  // 화면 제목 줄의 오른쪽 자리 (화면마다 안내 문구나 버튼을 넣는다. TitleRight 로 채운다)
+  // 화면 제목 줄의 오른쪽 자리 (TitleRight 로 채운다)
   const [titleRightEl, setTitleRightEl] = React.useState(null)
 
   const {loginUserInfo} = useSelector((state) => {
@@ -42,7 +41,6 @@ function AdminView(props) {
     }
   }, [loginUserInfo])
 
-  // 현재 경로에 해당하는 메뉴
   const currentPath = location.pathname.replace(ADMIN_PATH, '').replace(/^\//, '').split('/')[0]
   const currentMenu = find(adminMenuList, {path: currentPath}) || adminMenuList[0]
   const pageTitle = currentMenu.title || currentMenu.name

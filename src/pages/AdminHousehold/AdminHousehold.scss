@@ -1,10 +1,33 @@
-// 운영자 참여자(거주자) 관리
+// 운영자 참여자(가입자) 관리
 .admin_household_container {
   .table_box {
     padding-top: 8px;
   }
+  // 열이 많아 화면이 좁으면 표만 옆으로 스크롤한다
+  .household_table {
+    overflow-x: auto;
+    table {
+      min-width: 1700px;
+    }
+  }
   .export_error {
     font-size: 13px;
     color: var(--red);
+  }
+}
+
+.admin_container .pending_count {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 10px;
+  background: var(--grey-08);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--grey-60);
+  white-space: nowrap;
+  &.on {
+    background: var(--amber);
+    color: var(--amber-ink);
+    cursor: pointer;
   }
 }

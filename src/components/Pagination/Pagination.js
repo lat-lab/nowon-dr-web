@@ -5,8 +5,7 @@ import {Icon} from 'react-xg-ui'
 
 import './Pagination.scss'
 
-// 페이지 번호 (운영자 화면의 표 아래)
-//  - page: 0 부터, total: 전체 건수, limit: 한 페이지 건수
+// page: 0 부터, total: 전체 건수, limit: 한 페이지 건수
 function Pagination({page, total, limit, onChange, groupSize = 5}) {
   if (!total) return null
 

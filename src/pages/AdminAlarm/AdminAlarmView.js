@@ -2,7 +2,7 @@ import React from 'react'
 import moment from 'moment'
 import {map} from 'lodash-es'
 import {Button, Select, Icon, DurationDatepicker} from 'react-xg-ui'
-import {formatNumber, formatDate, formatTime} from '../../helpers'
+import {formatNumber, formatDate, formatTime, LOAD_ERROR_MESSAGE} from '../../helpers'
 import {AdminTable, Pagination} from '../../components'
 
 import {useDispatch, useSelector, shallowEqual} from 'react-redux'
@@ -10,7 +10,6 @@ import {adminActions} from '../../actions/admin.action'
 
 import './AdminAlarm.scss'
 
-// 한 페이지 건수
 const LIMIT = 10
 
 const ALL_TYPE = {name: '알람 유형: 전체', value: ''}
@@ -26,7 +25,6 @@ function AdminAlarmView(props) {
     return state['admin.action']
   }, shallowEqual)
 
-  // 입력 중인 조회 조건. 기간의 기본값은 최근 한 달
   const [startDate, setStartDate] = React.useState(moment().subtract(1, 'month').startOf('day').toDate())
   const [endDate, setEndDate] = React.useState(moment().startOf('day').toDate())
   const [alarmType, setAlarmType] = React.useState(ALL_TYPE)
@@ -36,6 +34,7 @@ function AdminAlarmView(props) {
 
   const [data, setData] = React.useState(null)
   const [page, setPage] = React.useState(0)
+  const [loadError, setLoadError] = React.useState(null)
 
   const currentCondition = () => ({
     from: startDate ? moment(startDate).format('YYYY-MM-DD') : undefined,
@@ -50,10 +49,10 @@ function AdminAlarmView(props) {
       .then((response) => {
         setData(response.data)
         setPage(nextPage)
+        setLoadError(null)
       })
-      .catch(() => {})
+      .catch(() => setLoadError(LOAD_ERROR_MESSAGE))
 
-  // 조회: 입력한 조건을 적용하고 첫 페이지부터 다시 읽는다
   const search = () => {
     const condition = currentCondition()
     setApplied(condition)
@@ -87,7 +86,7 @@ function AdminAlarmView(props) {
     },
     {key: 'alarmTypeName', title: '알람 유형'},
     {key: 'channelName', title: '발송 채널'},
-    {key: 'targetCount', title: '수신 대상', render: (row) => `${formatNumber(row.targetCount || 0, 0)}세대`},
+    {key: 'targetCount', title: '수신 대상', render: (row) => `${formatNumber(row.targetCount || 0, 0)}명`},
     {
       key: 'result',
       title: '발송 결과',
@@ -128,14 +127,16 @@ function AdminAlarmView(props) {
           rows={data ? data.result : null}
           rowKey="alarmId"
           emptyText="조건에 맞는 발송 이력이 없습니다."
+          error={loadError}
         />
         <Pagination page={page} total={data?.total} limit={LIMIT} onChange={(nextPage) => getAlarms(nextPage, applied)} />
       </div>
 
       <div className="note alarm_note">
-        <b>※ 이벤트 알람은 카카오톡 또는 문자로 발송됩니다.</b>
+        <b>※ 이벤트 알람은 카카오톡 알림톡으로 발송됩니다.</b>
         <br />
-        카카오톡 · 문자 알람은 유료 서비스입니다.
+        알림톡은 유료 서비스입니다. 발송 키가 설정되기 전에는 이력만 남고 실제로 보내지 않습니다(미발송). 발송 결과의 성공은 발송
+        요청이 접수된 건수입니다.
       </div>
     </div>
   )

@@ -1,4 +1,4 @@
-// 운영자 시스템 틀 (ems-web 의 Main 레이아웃을 초록 계열로)
+// 운영자 시스템 틀
 .admin_frame_container {
   display: grid;
   grid-template-rows: 65px 1fr;
@@ -83,11 +83,9 @@
 
 // ---------- 운영자 화면 공통 부품 ----------
 .admin_container {
-  // 카드 안쪽 여백
   .box.pad {
     padding: 16px 20px;
   }
-  // 표가 들어가는 카드
   .box.table_box {
     padding: 16px 12px 8px;
     .sec,
@@ -98,7 +96,6 @@
       padding: 0;
     }
   }
-  // 카드 제목 (+ 옆의 작은 설명)
   .sec {
     font-size: 16px;
     font-weight: 700;
@@ -131,7 +128,6 @@
       word-break: keep-all;
     }
   }
-  // 옅은 초록 안내 상자
   .note {
     padding: 14px 18px;
     background: var(--primary-06);
@@ -144,7 +140,6 @@
       font-size: 14px;
     }
   }
-  // 조회 조건 줄
   .filter_box {
     padding: 16px 20px;
     .input_container {
@@ -167,7 +162,6 @@
       }
     }
   }
-  // 표 안의 작은 버튼
   .button_container.btn_row {
     height: 32px;
     padding: 0 12px;
@@ -176,7 +170,7 @@
   }
 
   // ---------- 확인 창 (react-xg-ui Modal) ----------
-  // 화면이 낮으면(작은 노트북) 창이 화면을 넘지 않게 하고 내용만 스크롤한다. 버튼은 항상 보인다
+  // 화면이 낮으면 창이 화면을 넘지 않게 내용만 스크롤한다(버튼은 항상 보인다)
   @media (max-height: 860px) {
     .modal_container {
       max-height: calc(100vh - 16px);

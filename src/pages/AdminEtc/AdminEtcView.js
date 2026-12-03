@@ -2,7 +2,7 @@ import React from 'react'
 import {map} from 'lodash-es'
 import {useOutletContext} from 'react-router-dom'
 import {Button, Input, Icon} from 'react-xg-ui'
-import {formatNumber, formatDate, makePhoneNumber, getErrorInfo} from '../../helpers'
+import {formatNumber, formatDate, makePhoneNumber, getErrorInfo, LOAD_ERROR_MESSAGE} from '../../helpers'
 import {AdminTable, AdminModal} from '../../components'
 
 import {useDispatch, useSelector, shallowEqual} from 'react-redux'
@@ -24,7 +24,8 @@ function AdminEtcView(props) {
   }, shallowEqual)
 
   const [notices, setNotices] = React.useState(null)
-  // 작성 / 수정 폼. noticeId 가 있으면 수정
+  const [loadError, setLoadError] = React.useState(null)
+  // noticeId 가 있으면 수정
   const [form, setForm] = React.useState(EMPTY_FORM)
   const [formError, setFormError] = React.useState(null)
   const [formNotice, setFormNotice] = React.useState(null)
@@ -35,8 +36,11 @@ function AdminEtcView(props) {
   const getNotices = () =>
     dispatch(adminActions.getNotices())
       .unwrap()
-      .then((response) => setNotices(response.data || []))
-      .catch(() => {})
+      .then((response) => {
+        setNotices(response.data || [])
+        setLoadError(null)
+      })
+      .catch(() => setLoadError(LOAD_ERROR_MESSAGE))
 
   React.useEffect(() => {
     dispatch(adminActions.getSiteInfo())
@@ -48,7 +52,6 @@ function AdminEtcView(props) {
     input && input.focus()
   }
 
-  // 공지 추가: 폼을 비우고 제목에 커서를 둔다
   const addNotice = () => {
     setForm(EMPTY_FORM)
     setFormError(null)
@@ -56,7 +59,6 @@ function AdminEtcView(props) {
     focusTitle()
   }
 
-  // 수정: 내용을 읽어 폼에 채운다
   const editNotice = (noticeId) => {
     setFormError(null)
     setFormNotice(null)
@@ -111,7 +113,6 @@ function AdminEtcView(props) {
     dispatch(adminActions.deleteNotice(deleteTarget.noticeId))
       .unwrap()
       .then(() => {
-        // 수정 중이던 공지를 지웠으면 폼도 비운다
         if (form.noticeId === deleteTarget.noticeId) setForm(EMPTY_FORM)
         setDeleteTarget(null)
         setFormNotice(null)
@@ -223,6 +224,7 @@ function AdminEtcView(props) {
             rowKey="noticeId"
             selectedKey={form.noticeId || undefined}
             emptyText="등록된 공지사항이 없습니다."
+            error={loadError}
           />
         </div>
 
@@ -265,7 +267,6 @@ function AdminEtcView(props) {
         </div>
       </div>
 
-      {/* 공지 삭제 확인 창 */}
       <AdminModal
         isShow={!!deleteTarget}
         title="공지사항 삭제"

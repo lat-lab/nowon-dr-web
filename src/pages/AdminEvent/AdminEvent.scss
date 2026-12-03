@@ -1,10 +1,20 @@
 // 운영자 이벤트 관리
 .admin_event_container {
-  // 예정·진행 이벤트 줄
   .active_box {
     .active_row {
       gap: 26px;
       margin-top: 12px;
+      padding: 8px 10px;
+      margin-left: -10px;
+      margin-right: -10px;
+      border-radius: 10px;
+      cursor: pointer;
+      &:hover {
+        background: var(--primary-06);
+      }
+      &.on {
+        background: var(--primary-08);
+      }
       .status_badge {
         flex: none;
       }
@@ -35,7 +45,6 @@
     }
   }
 
-  // 이벤트별 참여자 리스트
   .participant_title {
     padding-bottom: 12px !important;
   }
@@ -68,8 +77,158 @@
   }
 }
 
-// 제목 줄의 수동 발령 버튼
 .admin_container .btn_dispatch.button_container {
   gap: 4px;
   padding: 0 18px;
+}
+
+// 수동 발령 창의 감축 목표량 도움말: 아이콘은 창 안에, 도움말은 body 에 그려진다
+.target_help_icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border: 1.5px solid var(--grey-60);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--grey-60);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  &:hover,
+  &.on {
+    border-color: var(--primary-100);
+    background: var(--primary-100);
+    color: #fff;
+  }
+}
+.target_help_tip {
+  position: fixed;
+  z-index: 10000;
+  padding: 18px 18px 16px;
+  background: #1f2a25;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(10, 25, 18, 0.32);
+  color: #fff;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  // 자리가 모자라 높이가 줄면 안쪽만 스크롤한다 (화살표는 상자 밖에 그대로 둔다)
+  .body {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  h3 {
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+  .rec {
+    margin-top: 8px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #d5deda;
+    b {
+      color: #7fe0b3;
+      font-weight: 700;
+    }
+  }
+  .base {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13px;
+      color: #c9d3ce;
+      b {
+        font-size: 17px;
+        color: #fff;
+      }
+    }
+    .src {
+      margin-top: 2px;
+      font-size: 12px;
+      color: #9fb0a8;
+    }
+    .chips {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .chip {
+      flex: 1;
+      padding: 8px 0 7px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      text-align: center;
+      cursor: pointer;
+      small {
+        display: block;
+        font-size: 11.5px;
+        color: #a9b9b1;
+      }
+      b {
+        font-size: 14.5px;
+        font-weight: 700;
+      }
+      &:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.18);
+      }
+      &.sel,
+      &.sel:hover {
+        border-color: #36b384;
+        background: #12895f;
+        small {
+          color: #d9f5e8;
+        }
+      }
+      &:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+    }
+    .how {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #9fb0a8;
+    }
+  }
+  .season {
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: #c9d3ce;
+    b {
+      color: #fff;
+      font-weight: 600;
+    }
+  }
+  .foot {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 12px;
+    line-height: 1.6;
+    color: #a9b9b1;
+  }
+  .arrow {
+    position: absolute;
+    bottom: -7px;
+    width: 14px;
+    height: 14px;
+    background: #1f2a25;
+    border-radius: 2px;
+    transform: rotate(45deg);
+  }
+  &.below .arrow {
+    top: -7px;
+    bottom: auto;
+  }
 }

@@ -1,6 +1,6 @@
 import React from 'react'
 import {Button} from 'react-xg-ui'
-import {formatWon, formatDate, getErrorInfo} from '../../helpers'
+import {formatWon, formatDate, getErrorInfo, LOAD_ERROR_MESSAGE} from '../../helpers'
 import {StatCard, AdminTable, Pagination, StatusBadge, AdminModal} from '../../components'
 import {TitleRight} from '../Admin'
 
@@ -9,23 +9,23 @@ import {adminActions} from '../../actions/admin.action'
 
 import './AdminCredit.scss'
 
-// 적립 내역 한 페이지 건수
 const HISTORY_LIMIT = 10
 
-// 정산 예정 표의 최대 높이 (제목 줄 + 6줄). 넘으면 표 안에서 스크롤한다
+// 정산 예정 표의 최대 높이 (제목 줄 + 6줄)
 const SETTLING_MAX_HEIGHT = 36 + 44 * 6
 
-// 지급 상태 배지 모양
 const STATUS_KIND = {SETTLING: 'wait', WAITING: 'ing', PAID: 'done'}
 
 const dongHo = (row) => (row.dong ? `${row.dong}동 ${row.ho}호` : '-')
 
-// 운영자 크레딧 관리 (REQ-13-01): 예산·누적 지급·정산 예정, 정산 예정(정산 중)과 적립 내역(확정), 지급 처리
+// 운영자 크레딧 관리 (REQ-13-01): 정산 예정(정산 중)과 적립 내역(확정), 지급 처리
+//  - 크레딧은 세대 단위로 쌓인다. 이름은 크레딧의 계기가 된 사람(가입한 사람, 참여하기를 누른 사람)이다
 function AdminCreditView(props) {
   const dispatch = useDispatch()
 
   const [data, setData] = React.useState(null)
   const [page, setPage] = React.useState(0)
+  const [loadError, setLoadError] = React.useState(null)
   // 확인 창: {type: 'pay', credit} 또는 {type: 'confirm'}
   const [modal, setModal] = React.useState(null)
   const [modalError, setModalError] = React.useState(null)
@@ -37,8 +37,9 @@ function AdminCreditView(props) {
       .then((response) => {
         setData(response.data)
         setPage(nextPage)
+        setLoadError(null)
       })
-      .catch(() => {})
+      .catch(() => setLoadError(LOAD_ERROR_MESSAGE))
 
   React.useEffect(() => {
     getCredits(0)
@@ -56,7 +57,6 @@ function AdminCreditView(props) {
     setModal(null)
   }
 
-  // 요청을 보내고, 성공하면 창을 닫고 목록을 다시 읽는다. 실패하면 서버 문구를 창에 보여준다
   const submit = (action) => {
     if (isLoading) return
     setIsLoading(true)
@@ -74,7 +74,8 @@ function AdminCreditView(props) {
   const headers = [
     {key: 'creditDate', title: '일자', render: (row) => formatDate(row.creditDate)},
     {key: 'creditTypeName', title: '구분'},
-    {key: 'householdName', title: '세대주'},
+    {key: 'eventId', title: '차수', render: (row) => (row.eventId ? `${row.eventId}차` : '-')},
+    {key: 'userName', title: '이름'},
     {key: 'dongHo', title: '동·호수', render: dongHo},
     {key: 'creditAmount', title: '크레딧', align: 'right', render: (row) => `${formatWon(row.creditAmount)}원`},
     {
@@ -106,8 +107,14 @@ function AdminCreditView(props) {
       <TitleRight>크레딧 지급: LAT → 관리사무소(관리비 차감) → 참여자 ※ 차감이 어려운 경우 계좌 입금</TitleRight>
 
       <div className="grid credit_cards">
-        <StatCard title="보유 예산 크레딧" value={formatWon(data?.budgetCredit)} unit="원" />
+        <StatCard
+          title="보유 예산 크레딧"
+          value={formatWon(data?.budgetCredit)}
+          unit="원"
+          hint={data?.remainingBudget !== null && data?.remainingBudget !== undefined ? `남은 예산 ${formatWon(data.remainingBudget)}원` : null}
+        />
         <StatCard title="누적 지급 크레딧" value={formatWon(data?.paidAmount)} unit="원" />
+        <StatCard title="지급 대기 크레딧" value={formatWon(data?.waitingAmount)} unit="원" hint="확정됐고 아직 지급 전" />
         <StatCard title="정산 예정 크레딧" value={formatWon(data?.settlingAmount)} unit="원" dark />
       </div>
 
@@ -131,6 +138,7 @@ function AdminCreditView(props) {
           rowKey="creditId"
           maxHeight={SETTLING_MAX_HEIGHT}
           emptyText="정산 중인 크레딧이 없습니다."
+          error={loadError}
         />
       </div>
 
@@ -143,11 +151,11 @@ function AdminCreditView(props) {
           rows={data ? history.result : null}
           rowKey="creditId"
           emptyText="적립 내역이 없습니다."
+          error={loadError}
         />
         <Pagination page={page} total={history.total} limit={HISTORY_LIMIT} onChange={getCredits} />
       </div>
 
-      {/* 지급 처리 확인 창 */}
       <AdminModal
         isShow={!!payCredit}
         title="지급 처리"
@@ -158,9 +166,9 @@ function AdminCreditView(props) {
           <>
             <div className="note">
               <div className="kv">
-                <span>세대주</span>
+                <span>세대 (이름)</span>
                 <b>
-                  {payCredit.householdName}
+                  {payCredit.userName}
                   {payCredit.dong ? ` (${dongHo(payCredit)})` : ''}
                 </b>
               </div>
@@ -183,7 +191,6 @@ function AdminCreditView(props) {
         )}
       </AdminModal>
 
-      {/* 정산 확정 확인 창 */}
       <AdminModal
         isShow={modal?.type === 'confirm'}
         title="정산 확정"

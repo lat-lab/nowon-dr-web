@@ -1,0 +1,63 @@
+// 운영자 사전 등록 명단
+.admin_resident_container {
+  .mform .btn_clear {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary-100);
+    cursor: pointer;
+  }
+}
+
+.admin_container .btn_add_resident.button_container {
+  gap: 4px;
+  padding: 0 18px;
+}
+
+.admin_container .btn_excel.button_container {
+  gap: 4px;
+  padding: 0 14px;
+  background: var(--white);
+}
+.admin_container .template_error {
+  font-size: 13px;
+  color: var(--red, #d93025);
+}
+
+// 엑셀로 명단 올리기 창
+.mform {
+  .import_file {
+    .file_input {
+      display: none;
+    }
+    .btn_file {
+      flex: none;
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .file_name {
+      min-width: 0;
+      font-size: 14px;
+      color: var(--sub);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+  .import_summary {
+    font-size: 14px;
+    color: var(--ink);
+    b {
+      color: var(--primary-100);
+    }
+  }
+  .import_error {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--red, #d93025);
+  }
+}

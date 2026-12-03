@@ -2,7 +2,16 @@ import React from 'react'
 import classNames from 'classnames'
 import {map} from 'lodash-es'
 import {Icon} from 'react-xg-ui'
-import {useInterval, formatNumber, formatWon, formatTime, formatDate, formatMinutes} from '../../helpers'
+import {
+  useInterval,
+  formatNumber,
+  formatKw,
+  formatWon,
+  formatTime,
+  formatDate,
+  formatMinutes,
+  weatherHint,
+} from '../../helpers'
 import {DemandChart, StatCard, AdminTable} from '../../components'
 
 import {useDispatch, useSelector, shallowEqual} from 'react-redux'
@@ -12,7 +21,6 @@ import './AdminMain.scss'
 
 const hasValue = (value) => value !== null && value !== undefined
 
-// 메인 화면을 다시 조회하는 간격 (60초)
 const REFRESH_INTERVAL = 60 * 1000
 
 // 운영자 메인 (REQ-12-01): 절전 캠페인 상태(없음 / 예정 / 진행중)에 따라 카드와 참여 세대 리스트가 달라진다
@@ -29,7 +37,6 @@ function AdminMainView(props) {
     getDashboard()
   }, [])
 
-  // 60초마다 다시 조회한다
   useInterval(getDashboard, REFRESH_INTERVAL)
 
   const power = dashboard?.power || {}
@@ -42,7 +49,7 @@ function AdminMainView(props) {
   const isIdle = !isPlanned && !isRunning
   const participantCount = campaign.participantCount || 0
 
-  // 캠페인 시각 표기. 오늘이 아니면 날짜를 앞에 붙인다
+  // 오늘이 아니면 날짜를 앞에 붙인다
   const campaignTime = () => {
     const time = `${formatTime(campaign.startDateTime)}~${formatTime(campaign.endDateTime)}`
     const today = new Date()
@@ -51,7 +58,6 @@ function AdminMainView(props) {
     return date === todayText ? time : `${date.slice(5)} ${time}`
   }
 
-  // ---------- 절전 캠페인 상태 띠 ----------
   const renderBanner = () => {
     if (isIdle) {
       return (
@@ -93,20 +99,21 @@ function AdminMainView(props) {
           )}
         </div>
         <div className="banner_amount">
-          <p className="amount_label">예정 정산금 · 목표 {formatNumber(campaign.targetReductionKw)} kW 달성 시</p>
-          <p className="amount">{formatWon(campaign.expectedSettlementAmount)}원</p>
+          <p className="amount_label">
+            참여 가능 {formatTime(campaign.joinOpenDateTime)}~{formatTime(campaign.joinCloseDateTime)} · 목표 감축량
+          </p>
+          <p className="amount">{formatKw(campaign.targetReductionKw)} kW</p>
         </div>
       </div>
     )
   }
 
-  // ---------- 위쪽 카드 4개 ----------
   const renderTopCards = () => {
     if (isIdle) {
       return (
         <div className="grid top_cards">
-          <StatCard title="현재 수요전력" value={formatNumber(power.currentDemandKw)} unit="kW" />
-          <StatCard title="오늘 최대수요" value={formatNumber(power.todayMaxDemandKw)} unit="kW" />
+          <StatCard title="현재 수요전력" value={formatKw(power.currentDemandKw)} unit="kW" />
+          <StatCard title="오늘 최대수요" value={formatKw(power.todayMaxDemandKw)} unit="kW" />
           <StatCard title="설비 허용용량" value={formatNumber(power.facilityCapacityKw)} unit="kW" />
           <StatCard title="참여 가능 세대 수" value={formatNumber(householdCount, 0)} unit="세대" />
         </div>
@@ -115,19 +122,25 @@ function AdminMainView(props) {
     const hasReduction = isRunning && hasValue(campaign.currentReductionKw)
     return (
       <div className="grid top_cards">
-        <StatCard title="현재 수요전력" value={formatNumber(power.currentDemandKw)} unit="kW" />
+        <StatCard title="현재 수요전력" value={formatKw(power.currentDemandKw)} unit="kW" />
         <StatCard
           title="목표 수요전력"
-          value={formatNumber(campaign.targetDemandKw)}
+          value={formatKw(campaign.targetDemandKw)}
           unit="kW"
-          hint={`기준부하 ${formatNumber(campaign.cblKw)} kW − 목표 ${formatNumber(campaign.targetReductionKw)} kW`}
+          hint={
+            hasValue(campaign.baselineKw)
+              ? `기준값 ${formatKw(campaign.baselineKw)} kW − 목표 ${formatKw(campaign.targetReductionKw)} kW`
+              : `기준값은 시작 뒤 계산 · 목표 ${formatKw(campaign.targetReductionKw)} kW`
+          }
         />
         {isRunning ? (
           <StatCard
             title="감축현황"
-            value={hasReduction ? formatNumber(campaign.currentReductionKw) : '-'}
+            value={hasReduction ? formatKw(campaign.currentReductionKw) : '-'}
             unit={hasReduction ? 'kW 감축중' : ''}
-            hint={`감축량 ${hasValue(campaign.reductionKwh) ? Number(campaign.reductionKwh).toFixed(1) : '-'} kWh`}
+            hint={`지금까지 감축량 ${formatKw(campaign.reductionKw)} kW${
+              hasValue(campaign.goalReached) ? (campaign.goalReached ? ' · 목표 달성 중' : ' · 목표 미달') : ''
+            }`}
           />
         ) : (
           <StatCard title="감축현황" value="-" hint="캠페인 시작 전" />
@@ -141,7 +154,6 @@ function AdminMainView(props) {
     )
   }
 
-  // ---------- 누진 구간 띠 ----------
   const renderProgressive = () => {
     if (!progressive) return null
     const hasNext = progressive.nextTier !== null && progressive.nextTier !== undefined
@@ -183,7 +195,6 @@ function AdminMainView(props) {
     )
   }
 
-  // ---------- 참여중인 세대 리스트 ----------
   const renderParticipants = () => {
     return (
       <div className="box shadow table_box participants_box flex_grow">
@@ -203,7 +214,7 @@ function AdminMainView(props) {
         ) : (
           <AdminTable
             headers={[
-              {key: 'householdName', title: '세대주'},
+              {key: 'userName', title: '참여자'},
               {key: 'dongHo', title: '동·호수', render: (row) => (row.dong ? `${row.dong}동 ${row.ho}호` : '-')},
               {key: 'participatedAt', title: '참여 시각', render: (row) => formatTime(row.participatedAt)},
               {
@@ -221,7 +232,6 @@ function AdminMainView(props) {
     )
   }
 
-  // 그래프에 표시할 캠페인 구간 (진행중일 때)
   const band = isRunning ? {from: formatTime(campaign.startDateTime), to: formatTime(campaign.endDateTime)} : null
 
   return (
@@ -237,10 +247,10 @@ function AdminMainView(props) {
           </div>
           {renderProgressive()}
           <div className="grid bottom_cards">
-            <StatCard title="피크 · 산정기준" value={formatNumber(power.peak?.billingBasisKw)} unit="kW" />
-            <StatCard title="피크 · 이번 달" value={formatNumber(power.peak?.thisMonthKw)} unit="kW" />
-            <StatCard title="오늘 최저 전력" value={formatNumber(power.basePower?.todayMinKw)} unit="kW" />
-            <StatCard title="평소 기본 전력" value={formatNumber(power.basePower?.usualKw)} unit="kW" />
+            <StatCard title="피크 · 산정기준" value={formatKw(power.peak?.billingBasisKw)} unit="kW" />
+            <StatCard title="피크 · 이번 달" value={formatKw(power.peak?.thisMonthKw)} unit="kW" />
+            <StatCard title="오늘 최저 전력" value={formatKw(power.basePower?.todayMinKw)} unit="kW" />
+            <StatCard title="평소 기본 전력" value={formatKw(power.basePower?.usualKw)} unit="kW" />
           </div>
         </div>
 
@@ -249,6 +259,23 @@ function AdminMainView(props) {
             <StatCard title="누적 지급 크레딧" value={formatWon(credit.paidAmount)} unit="원" />
             <StatCard title="정산 예정 크레딧" value={formatWon(credit.settlingAmount)} unit="원" dark />
           </div>
+          {!isRunning && (
+            <div className="grid half_cards">
+              <StatCard
+                title="날씨"
+                value={formatNumber(power.weather?.temperature, 1)}
+                unit="℃"
+                hint={weatherHint(power.weather)}
+              />
+              <StatCard
+                title="오늘의 태양광 발전량"
+                value={formatNumber(power.todayPvKwh, 1)}
+                unit="kWh"
+                hint="오늘 0시부터 지금까지"
+              />
+            </div>
+          )}
+          {/* 히트펌프 감축전력·전기차 공급전력: 값을 받을 곳이 정해질 때까지 보류한다
           {!isRunning && (
             <div className="grid half_cards">
               <StatCard
@@ -265,6 +292,7 @@ function AdminMainView(props) {
               />
             </div>
           )}
+          */}
           {renderParticipants()}
         </div>
       </div>

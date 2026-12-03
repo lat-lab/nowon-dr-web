@@ -31,7 +31,6 @@ function AdminLoginView(props) {
           <form
             className="login_form flex_column gap_18"
             onSubmit={(e) => {
-              // enter
               e.preventDefault()
               login()
             }}>
