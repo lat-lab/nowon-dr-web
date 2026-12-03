@@ -20,34 +20,36 @@ import {
   AdminMainView,
   AdminCreditView,
   AdminHouseholdView,
+  AdminResidentView,
   AdminEventView,
   AdminAlarmView,
   AdminEtcView,
 } from './pages'
 
-// 노원에너지제로주택 한 곳만 쓴다 (로그인 뒤에는 서버가 준 건물명을 쓴다)
+// 로그인 뒤에는 서버가 준 건물명을 쓴다
 export const SITE_NAME = '노원에너지제로주택'
 export const SERVICE_NAME = 'Community DR'
 export const COPYRIGHT = 'Copyright (C) 2026 (주)라스트애플트리. All rights reserved.'
 
-// 운영자 시스템 경로 접두어
 export const ADMIN_PATH = '/admin'
 
-// 권한 번호 (서버의 permission.p_id)
+// 서버의 permission.p_id
 export const PERMISSION = {
-  SYSTEM_ADMIN: 1, // 시스템 통합 운영자
-  BUILDING_ADMIN: 2, // 건물에너지운영자
-  MEMBER: 3, // 참여자(세대주)
+  SYSTEM_ADMIN: 1,
+  BUILDING_ADMIN: 2,
+  MEMBER: 3,
 }
 
-// 라우팅 정의
-//  - 참여자 웹앱 (로그인 전): /login, /signup, /kakao/consent, /kakao/callback, /kakao/signup
-//  - 참여자 웹앱 (로그인 뒤): /, /credit, /settings, /settings/notices, /settings/notices/:noticeId,
-//    /settings/password, /settings/terms, /settings/withdraw
-//  - 운영자 시스템: /admin/login, /admin, /admin/credits, /admin/households, /admin/events, /admin/alarms, /admin/etc
+// 서버의 statusCode. 참여자 화면은 승인된 계정만 쓸 수 있다
+export const USER_STATUS = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+}
+
 export const routerData = [
   {
-    // 참여자 웹앱의 로그인 뒤 화면 틀. 로그인하지 않았으면 /login, 운영자 계정이면 /admin 으로 보낸다
+    // 가입 확인 중·반려 계정에는 아래 화면 대신 확인 중 화면만 보여준다
     path: '/',
     element: <AppView />,
     children: [
@@ -60,7 +62,8 @@ export const routerData = [
           {path: 'notices', element: <NoticeListView />},
           {path: 'notices/:noticeId', element: <NoticeDetailView />},
           {path: 'password', element: <PasswordChangeView />},
-          {path: 'terms', element: <TermsView />},
+          {path: 'terms', element: <Navigate to="/settings/terms/service" replace />},
+          {path: 'terms/:termsPath', element: <TermsView />},
           {path: 'withdraw', element: <WithdrawView />},
         ],
       },
@@ -73,6 +76,11 @@ export const routerData = [
   {
     path: 'signup',
     element: <SignupView />,
+  },
+  {
+    // 로그인 없이 여는 약관 보기
+    path: 'terms/:termsPath',
+    element: <TermsView isPublic />,
   },
   {
     path: 'kakao',
@@ -99,12 +107,12 @@ export const routerData = [
         element: <AdminLoginView />,
       },
       {
-        // 운영자 틀(머리줄 + 메뉴) 안에 메뉴별 본문이 들어간다
         element: <AdminView />,
         children: [
           {index: true, element: <AdminMainView />},
           {path: 'credits', element: <AdminCreditView />},
           {path: 'households', element: <AdminHouseholdView />},
+          {path: 'residents', element: <AdminResidentView />},
           {path: 'events', element: <AdminEventView />},
           {path: 'alarms', element: <AdminAlarmView />},
           {path: 'etc', element: <AdminEtcView />},

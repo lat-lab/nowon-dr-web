@@ -14,14 +14,11 @@ export default class Axios {
       },
       async (err) => {
         const originalConfig = err.config
-        // accessToken 만료
-        // (_retry = true) : 다시호출한 액션인데 401 에러가 나는 경우는 에러로 떨어져서 redux 미들웨어에서 걸리게 한다
+        // 다시 보낸 요청이 또 401 이면(_retry) 오류로 올려 redux 미들웨어가 처리하게 한다
         if (err.response && err.response.status === 401 && !originalConfig._retry) {
           originalConfig._retry = true
 
-          // 재발급은 한 번만 보낸다. 재발급하면 리프레시 토큰도 새로 바뀌므로,
-          // 동시에 401 을 받은 다른 요청이 또 재발급을 부르면 그쪽은 실패해 로그아웃된다.
-          // 그래서 나머지 요청은 같은 결과를 기다렸다가 새 토큰으로 다시 보낸다.
+          // 재발급하면 리프레시 토큰도 바뀌므로 한 번만 보내고, 동시에 401 을 받은 요청은 그 결과를 기다린다
           if (!Axios.reissuing) {
             Axios.reissuing = Axios.reissue().finally(() => {
               Axios.reissuing = null
@@ -40,7 +37,6 @@ export default class Axios {
 
   static getInstance(type = null) {
     if (Axios.instance === null) {
-      // instance 가 없는 경우 새롭게 세팅
       Axios.instance = new Axios()
       if (type === 'deleteHeader') {
         Axios.instance.deleteFileHeader()
@@ -59,7 +55,6 @@ export default class Axios {
       }
     } else {
       if (type) {
-        // instance 는 있으나 type 에 따라 새로 세팅
         switch (type) {
           case 'deleteHeader':
             Axios.instance.deleteFileHeader()
@@ -79,11 +74,9 @@ export default class Axios {
     return this.instance
   }
 
-  // 진행 중인 토큰 재발급 (없으면 null)
   static reissuing = null
 
-  // 리프레시 토큰으로 토큰을 다시 받아 저장하고 새 accessToken 을 돌려준다.
-  // 재발급 요청이 실패하면(리프레시 토큰 만료 등) 그 오류가 그대로 올라가 redux 미들웨어가 로그아웃시킨다
+  // 실패하면(리프레시 토큰 만료 등) 오류가 그대로 올라가 redux 미들웨어가 로그아웃시킨다
   static async reissue() {
     const response = await axios.post(
       `${APIConfig.url}/auth/reissue`,
@@ -115,7 +108,6 @@ export default class Axios {
     return accessToken
   }
 
-  // 로그인 화면으로 보낸다. 운영자 화면(/admin 아래)에서는 운영자 로그인으로 보낸다
   static goLogout() {
     const isAdmin = window.location.pathname.indexOf('/admin') === 0
     window.location.href = isAdmin ? '/admin/login' : '/login'

@@ -11,7 +11,6 @@ import './assets/base.scss'
 
 moment.locale('ko')
 
-// "로그인 유지"로 남겨 둔 토큰이 있으면 되살린다
 restoreToken()
 
 ReactDOM.createRoot(document.getElementById('root')).render(

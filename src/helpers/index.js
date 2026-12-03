@@ -5,5 +5,7 @@ export * from './token'
 
 export {default as useLogin} from './useLogin'
 export {default as useSignupForm} from './useSignupForm'
+export {default as useTermsLinks} from './useTermsLinks'
 export {default as useLogout} from './useLogout'
+export {default as useKakaoLogin} from './useKakaoLogin'
 export {default as useInterval} from './useInterval'
