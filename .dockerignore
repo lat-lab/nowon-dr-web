@@ -3,3 +3,6 @@ build/
 Dockerfile
 .dockerignore
 .git/
+
+.env
+run.sh

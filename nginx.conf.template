@@ -5,11 +5,14 @@ server {
     resolver 127.0.0.11 valid=10s ipv6=off;
     resolver_timeout 5s;
 
-    # /api/xxx -> api:8001/xxx (접두어 /api 제거)
+    # /api/xxx -> api 서버의 /xxx (접두어 /api 제거)
+    # api 서버 주소는 컨테이너를 띄울 때 환경변수 API_URL 로 받는다 (기본값은 Dockerfile 에 있다)
     location /api/ {
-        set $api http://api:8001;
+        set $api ${API_URL};
         rewrite ^/api/(.*)$ /$1 break;
         proxy_pass $api;
+        # 사전 등록 명단 엑셀 올리기 (api 의 multipart 한도와 같게)
+        client_max_body_size 5m;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
